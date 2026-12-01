@@ -1,0 +1,513 @@
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { InteractiveBackground } from './components/InteractiveBackground.js';
+import {
+  HERO_STATS,
+  UNCCD_WORLD_SUMMARY,
+  UNCCD_REGIONAL_DATA,
+  CAUSES_CARDS,
+  UN_SECTION_CONTENT
+} from './data/verifiedSourcesData.js';
+
+gsap.registerPlugin(ScrollTrigger);
+
+class DesertificationApp {
+  constructor() {
+    this.activePeriod = 'y2015';
+    this.selectedRegionIndex = 2; // Default highlight: Sub-Saharan Africa
+
+    this.initBackground();
+    this.renderStatistics();
+    this.renderRegionalExplorer();
+    this.renderCausesCards();
+    this.renderUnitedNationsSection();
+    this.initScrollAnimations();
+  }
+
+  initBackground() {
+    this.interactiveBg = new InteractiveBackground('p5-canvas-container');
+  }
+
+  /* ============================================================
+     Section 2: Verified Statistics + Count-Up + Regional Explorer
+     ============================================================ */
+  renderStatistics() {
+    const grid = document.getElementById('stats-grid');
+    if (!grid) return;
+
+    grid.innerHTML = HERO_STATS.map((stat) => {
+      const secondaryLink = stat.secondarySource
+        ? `<a href="${stat.secondarySource.url}" target="_blank" rel="noopener noreferrer" class="source-link">${stat.secondarySource.shortLabel} ↗</a>`
+        : '';
+
+      return `
+        <article class="stat-card" data-accent="${stat.accent}">
+          <div>
+            <div class="stat-accent-bar ${stat.accent}"></div>
+            <div
+              class="stat-number"
+              data-prefix="${stat.prefix}"
+              data-target="${stat.value}"
+              data-decimals="${stat.decimals}"
+              data-suffix="${stat.suffix}"
+            >${stat.prefix}0${stat.suffix}</div>
+            <h3 class="stat-title">${stat.title}</h3>
+            <p class="stat-desc">${stat.explanation}</p>
+          </div>
+          <div class="stat-sources">
+            <a href="${stat.source.url}" target="_blank" rel="noopener noreferrer" class="source-link">
+              ${stat.source.shortLabel} ↗
+            </a>
+            ${secondaryLink}
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  renderRegionalExplorer() {
+    const worldNote = document.getElementById('regional-world-note');
+    const summaryStrip = document.getElementById('regional-summary-strip');
+    const barsContainer = document.getElementById('regional-bars');
+    const insightEl = document.getElementById('regional-active-insight');
+
+    if (!summaryStrip || !barsContainer) return;
+
+    if (worldNote) {
+      worldNote.textContent = UNCCD_WORLD_SUMMARY.estimatesNote;
+    }
+
+    summaryStrip.innerHTML = `
+      <div class="summary-chip">
+        <span class="summary-chip-label">Reported Degraded Land (World)</span>
+        <span class="summary-chip-val">${UNCCD_WORLD_SUMMARY.reportedDegradedHa}</span>
+      </div>
+      <div class="summary-chip">
+        <span class="summary-chip-label">Share of Reported Land Area</span>
+        <span class="summary-chip-val">${UNCCD_WORLD_SUMMARY.reportedDegradedPercent}</span>
+      </div>
+      <div class="summary-chip">
+        <span class="summary-chip-label">Reporting Coverage (2022)</span>
+        <span class="summary-chip-val">131 Parties</span>
+      </div>
+    `;
+
+    barsContainer.innerHTML = UNCCD_REGIONAL_DATA.map((item, idx) => `
+      <div
+        class="region-row ${idx === this.selectedRegionIndex ? 'is-selected' : ''}"
+        data-index="${idx}"
+        role="button"
+        tabindex="0"
+      >
+        <div class="region-row-top">
+          <span class="region-name">${item.region}</span>
+          <span class="region-pct" id="region-val-${idx}">0%</span>
+        </div>
+        <div class="region-track">
+          <div class="region-fill" id="region-fill-${idx}"></div>
+        </div>
+      </div>
+    `).join('');
+
+    const updateBars = () => {
+      const maxScale = this.activePeriod === 'change' ? 10 : 28;
+
+      UNCCD_REGIONAL_DATA.forEach((item, idx) => {
+        const valEl = document.getElementById(`region-val-${idx}`);
+        const fillEl = document.getElementById(`region-fill-${idx}`);
+        if (!valEl || !fillEl) return;
+
+        let displayVal = '';
+        let numericWidth = 0;
+
+        if (this.activePeriod === 'y2015') {
+          displayVal = `${item.y2015.toFixed(2).replace(/\.00$/, '')}%`;
+          numericWidth = (item.y2015 / maxScale) * 100;
+        } else if (this.activePeriod === 'y2019') {
+          displayVal = `${item.y2019.toFixed(2).replace(/\.00$/, '')}%`;
+          numericWidth = (item.y2019 / maxScale) * 100;
+        } else {
+          const diff = item.y2019 - item.y2015;
+          displayVal = `+${diff.toFixed(2)} pts`;
+          numericWidth = (diff / maxScale) * 100;
+        }
+
+        valEl.textContent = displayVal;
+        fillEl.style.width = `${Math.min(100, Math.max(4, numericWidth))}%`;
+      });
+
+      const activeRegion = UNCCD_REGIONAL_DATA[this.selectedRegionIndex];
+      if (insightEl && activeRegion) {
+        insightEl.textContent = `${activeRegion.region}: ${activeRegion.note}`;
+      }
+    };
+
+    // Period toggle buttons
+    document.querySelectorAll('.period-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.period-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.activePeriod = btn.dataset.period;
+        updateBars();
+      });
+    });
+
+    // Click/keyboard select on region rows
+    barsContainer.querySelectorAll('.region-row').forEach((row) => {
+      const selectRow = () => {
+        this.selectedRegionIndex = Number(row.dataset.index);
+        barsContainer.querySelectorAll('.region-row').forEach((r) => r.classList.remove('is-selected'));
+        row.classList.add('is-selected');
+        updateBars();
+      };
+      row.addEventListener('click', selectRow);
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectRow();
+        }
+      });
+    });
+
+    updateBars();
+  }
+
+  /* ============================================================
+     Section 3: Four Interactive 3D Causes Cards
+     ============================================================ */
+  renderCausesCards() {
+    const grid = document.getElementById('causes-grid');
+    if (!grid) return;
+
+    grid.innerHTML = CAUSES_CARDS.map((card) => {
+      const secondaryLink = card.secondarySource
+        ? `<a href="${card.secondarySource.url}" target="_blank" rel="noopener noreferrer" class="source-link">${card.secondarySource.shortLabel} ↗</a>`
+        : '';
+
+      return `
+        <div class="cause-card-perspective">
+          <div
+            class="cause-card-tilt"
+            role="button"
+            tabindex="0"
+            aria-pressed="false"
+            aria-label="${card.title}: click or tap to flip card"
+          >
+            <div class="cause-card-inner">
+              <!-- Front Face -->
+              <div class="cause-card-face cause-card-front">
+                <img
+                  src="${card.image}"
+                  alt="${card.imageAlt}"
+                  class="cause-card-img"
+                  loading="lazy"
+                />
+                <div class="cause-card-overlay"></div>
+                <div class="cause-card-front-content">
+                  <span class="cause-number">${card.number}</span>
+                  <h3 class="cause-front-title">${card.title}</h3>
+                  <p class="cause-front-sub">${card.subtitle}</p>
+                  <span class="cause-flip-hint">Click or tap to flip ↻</span>
+                </div>
+              </div>
+
+              <!-- Back Face -->
+              <div class="cause-card-face cause-card-back">
+                <div>
+                  <div class="cause-back-head">
+                    <span class="cause-number">${card.number}</span>
+                    <span class="flip-return">← Flip back</span>
+                  </div>
+                  <h3 class="cause-back-title">${card.title}</h3>
+                  <p class="cause-back-summary">${card.summary}</p>
+                  <div class="cause-effects-label">Effects on Land &amp; Environment</div>
+                  <ul class="cause-effects-list">
+                    ${card.effects.map((eff) => `<li>${eff}</li>`).join('')}
+                  </ul>
+                </div>
+
+                <div class="cause-back-footer">
+                  <div class="flex flex-wrap gap-1.5">
+                    <a href="${card.source.url}" target="_blank" rel="noopener noreferrer" class="source-link">
+                      ${card.source.shortLabel} ↗
+                    </a>
+                    ${secondaryLink}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    this.init3DCardInteractions();
+  }
+
+  init3DCardInteractions() {
+    const canHoverTilt = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const cards = document.querySelectorAll('.cause-card-tilt');
+
+    cards.forEach((card) => {
+      // Click / tap flip (avoid flipping when clicking an external source link)
+      const toggleFlip = (e) => {
+        if (e.target.closest('a')) return;
+        const flipped = card.classList.toggle('is-flipped');
+        card.setAttribute('aria-pressed', String(flipped));
+      };
+
+      card.addEventListener('click', toggleFlip);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleFlip(e);
+        }
+      });
+
+      // Mouse-tracking 3D tilt using CSS rotateX() and rotateY()
+      if (canHoverTilt) {
+        let rafId = null;
+        card.addEventListener('mousemove', (e) => {
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(() => {
+            const rect = card.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / rect.width;   // 0 -> 1
+            const py = (e.clientY - rect.top) / rect.height;   // 0 -> 1
+            const rotateY = (px - 0.5) * 18;                   // -9deg to +9deg
+            const rotateX = (0.5 - py) * 18;                   // -9deg to +9deg
+            card.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`;
+          });
+        });
+
+        card.addEventListener('mouseleave', () => {
+          if (rafId) cancelAnimationFrame(rafId);
+          card.style.transform = 'rotateX(0deg) rotateY(0deg) translateY(0px)';
+        });
+      }
+    });
+  }
+
+  /* ============================================================
+     Section 4: United Nations Section
+     ============================================================ */
+  renderUnitedNationsSection() {
+    const heroGrid = document.getElementById('un-content');
+    const initiativesGrid = document.getElementById('un-initiatives-grid');
+
+    if (heroGrid) {
+      heroGrid.innerHTML = `
+        <div>
+          <span class="section-eyebrow">03 // ${UN_SECTION_CONTENT.eyebrow}</span>
+          <h2 class="section-heading" id="un-heading">${UN_SECTION_CONTENT.heading}</h2>
+          <p class="section-lead">${UN_SECTION_CONTENT.lead}</p>
+
+          <div class="un-pillars-list">
+            ${UN_SECTION_CONTENT.pillars.map((pillar) => `
+              <div class="un-pillar-card">
+                <span class="un-pillar-tag">${pillar.tag}</span>
+                <h3 class="un-pillar-title">${pillar.title}</h3>
+                <p class="un-pillar-body">${pillar.body}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <figure class="un-media-frame">
+          <img
+            src="${UN_SECTION_CONTENT.image}"
+            alt="${UN_SECTION_CONTENT.imageAlt}"
+            class="un-media-img"
+            loading="lazy"
+          />
+          <figcaption class="un-media-caption">
+            <span class="un-media-kicker">UNCCD INTEGRATED ACTION</span>
+            <p>
+              Combating desertification requires long-term strategies focused on improving already degraded land, ongoing rehabilitation and conservation, and managing sustainable land and water resources.
+            </p>
+          </figcaption>
+        </figure>
+      `;
+    }
+
+    if (initiativesGrid) {
+      initiativesGrid.innerHTML = UN_SECTION_CONTENT.initiatives.map((item) => `
+        <article class="un-initiative-card">
+          <div>
+            <span class="un-initiative-badge">${item.badge}</span>
+            <h3 class="un-initiative-title">${item.title}</h3>
+            <p class="un-initiative-desc">${item.description}</p>
+          </div>
+          <div>
+            <a href="${item.source.url}" target="_blank" rel="noopener noreferrer" class="source-link">
+              ${item.source.shortLabel} ↗
+            </a>
+          </div>
+        </article>
+      `).join('');
+    }
+  }
+
+  /* ============================================================
+     GSAP + ScrollTrigger Animations
+     ============================================================ */
+  initScrollAnimations() {
+    const mm = gsap.matchMedia();
+
+    // 1. Pinned Hero Scale Animation (large -> small linked directly to scroll)
+    const setupHeroPin = (startScale, endScale) => {
+      const heroTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: '#hero',
+          start: 'top top',
+          end: '+=95%',
+          pin: true,
+          pinSpacing: true,
+          scrub: 0.65,
+          invalidateOnRefresh: true
+        }
+      });
+
+      heroTl
+        .fromTo(
+          '#hero-title',
+          { scale: startScale },
+          { scale: endScale, ease: 'none' },
+          0
+        )
+        .fromTo(
+          '#hero-photo',
+          { scale: 1.08 },
+          { scale: 1, ease: 'none' },
+          0
+        )
+        .to(
+          '#hero-scroll-cue',
+          { opacity: 0, y: 18, ease: 'none' },
+          0
+        );
+    };
+
+    mm.add('(min-width: 769px)', () => {
+      setupHeroPin(1.36, 0.62);
+    });
+
+    mm.add('(max-width: 768px)', () => {
+      setupHeroPin(1.12, 0.72);
+    });
+
+    // 2. Next Section Text Gradually Moves Into View on Scroll
+    gsap.fromTo(
+      '#stats-intro',
+      { y: 64, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#statistics',
+          start: 'top 95%',
+          end: 'top 48%',
+          scrub: 0.6
+        }
+      }
+    );
+
+    // 3. Statistic Cards Reveal & Number Count-Up Animations
+    gsap.from('.stat-card', {
+      y: 40,
+      opacity: 0,
+      duration: 0.75,
+      stagger: 0.1,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '#stats-grid',
+        start: 'top 84%',
+        once: true
+      }
+    });
+
+    document.querySelectorAll('.stat-number').forEach((el) => {
+      const target = parseFloat(el.dataset.target || '0');
+      const decimals = parseInt(el.dataset.decimals || '0', 10);
+      const prefix = el.dataset.prefix || '';
+      const suffix = el.dataset.suffix || '';
+      const counter = { val: 0 };
+
+      gsap.to(counter, {
+        val: target,
+        duration: 1.45,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 88%',
+          once: true
+        },
+        onUpdate: () => {
+          const formatted =
+            decimals > 0
+              ? counter.val.toFixed(decimals)
+              : Math.round(counter.val).toLocaleString('en-US');
+          el.textContent = `${prefix}${formatted}${suffix}`;
+        }
+      });
+    });
+
+    // 4. Regional Explorer Reveal
+    gsap.from('#regional-panel', {
+      y: 44,
+      opacity: 0,
+      duration: 0.85,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '#regional-panel',
+        start: 'top 85%',
+        once: true
+      }
+    });
+
+    // 5. Four 3D Causes Cards Reveal
+    gsap.from('.cause-card-perspective', {
+      y: 44,
+      opacity: 0,
+      duration: 0.8,
+      stagger: 0.12,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '#causes-grid',
+        start: 'top 84%',
+        once: true
+      }
+    });
+
+    // 6. United Nations Section Reveal
+    gsap.from('#un-content > *', {
+      y: 36,
+      opacity: 0,
+      duration: 0.85,
+      stagger: 0.14,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '#united-nations',
+        start: 'top 82%',
+        once: true
+      }
+    });
+
+    gsap.from('.un-initiative-card', {
+      y: 32,
+      opacity: 0,
+      duration: 0.75,
+      stagger: 0.12,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '#un-initiatives-grid',
+        start: 'top 86%',
+        once: true
+      }
+    });
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  new DesertificationApp();
+});

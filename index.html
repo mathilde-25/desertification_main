@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IMPACT YOU CAN SEE — Global Desertification &amp; Land Degradation</title>
+  <meta name="description" content="An interactive editorial experience exploring global desertification, verified UNCCD and World Economic Forum statistics, causes, and United Nations restoration action." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'dark-brown': '#38291F',
+            terracotta: '#A65F37',
+            sand: '#D69A55',
+            cream: '#E8D9B9',
+            sage: '#64734D'
+          },
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"Space Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body class="antialiased">
+
+  <!-- Existing Soft Natural Yellow & Interactive Cracked Earth Background -->
+  <div class="site-abstract-bg" id="site-background" aria-hidden="true">
+    <div class="bg-gradient-yellow"></div>
+    <div id="p5-canvas-container" class="p5-canvas-container"></div>
+    <div class="bg-abstract-vector-fissures"></div>
+    <div class="bg-soft-vignette"></div>
+  </div>
+
+  <!-- Minimal Floating Navigation -->
+  <header class="site-nav" id="site-nav">
+    <a href="#hero" class="nav-brand">
+      <span class="nav-dot" aria-hidden="true"></span>
+      <span>LAND &amp; LIFE</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary sections">
+      <a href="#statistics">Statistics</a>
+      <a href="#causes">Causes</a>
+      <a href="#united-nations">United Nations</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 01. Opening Hero Section -->
+    <section class="hero-section" id="hero" aria-label="Opening hero">
+      <div class="hero-media-wrap" aria-hidden="true">
+        <img
+          src="/hero-desert.jpg"
+          alt="Cracked arid desert basin stretching toward dry hills"
+          class="hero-photo"
+          id="hero-photo"
+        />
+        <div class="hero-left-scrim"></div>
+        <div class="hero-bottom-fade"></div>
+      </div>
+
+      <div class="hero-content content-container">
+        <div class="hero-title-wrap">
+          <span class="hero-kicker">DESERTIFICATION &amp; LAND DEGRADATION</span>
+          <h1 class="hero-title" id="hero-title">
+            IMPACT<br />YOU CAN<br />SEE
+          </h1>
+        </div>
+
+        <div class="hero-scroll-cue" id="hero-scroll-cue">
+          <span class="scroll-line" aria-hidden="true"></span>
+          <span>SCROLL TO EXPLORE</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. Interactive Statistics Section -->
+    <section class="stats-section" id="statistics" aria-labelledby="stats-heading">
+      <div class="content-container">
+        <div class="stats-intro" id="stats-intro">
+          <span class="section-eyebrow">01 // VERIFIED GLOBAL DATA</span>
+          <h2 class="section-heading" id="stats-heading">
+            A Silent Crisis Across Drylands &amp; Productive Soils
+          </h2>
+          <p class="section-lead">
+            Desertification is the persistent degradation of dryland ecosystems caused by climate change and human activities. Every figure below comes directly from official United Nations Convention to Combat Desertification (UNCCD) and World Economic Forum reporting.
+          </p>
+        </div>
+
+        <!-- Large Bold Count-Up Stat Cards -->
+        <div class="stats-grid" id="stats-grid">
+          <!-- Populated dynamically by src/main.js -->
+        </div>
+
+        <!-- Interactive UNCCD SDG 15.3.1 Regional Explorer -->
+        <div class="regional-panel" id="regional-panel">
+          <div class="regional-header">
+            <div>
+              <span class="regional-kicker">INTERACTIVE DATASET // UNCCD SDG INDICATOR 15.3.1</span>
+              <h3 class="regional-title">Proportion of Degraded Land by Region (2015 vs. 2019)</h3>
+              <p class="regional-sub" id="regional-world-note"></p>
+            </div>
+
+            <div class="regional-controls" role="group" aria-label="Select reporting period">
+              <button type="button" class="period-btn active" data-period="y2015">2015 Baseline</button>
+              <button type="button" class="period-btn" data-period="y2019">2019 Progress</button>
+              <button type="button" class="period-btn" data-period="change">2015 → 2019 Shift</button>
+            </div>
+          </div>
+
+          <div class="regional-summary-strip" id="regional-summary-strip">
+            <!-- World summary metrics injected by src/main.js -->
+          </div>
+
+          <div class="regional-bars" id="regional-bars">
+            <!-- Interactive regional bars injected by src/main.js -->
+          </div>
+
+          <div class="regional-footer">
+            <span id="regional-active-insight" class="regional-insight"></span>
+            <a
+              href="https://data.unccd.int/land-degradation"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="source-link"
+            >
+              Source: UNCCD Data Dashboard ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. Four Interactive 3D Cards — Causes of Desertification -->
+    <section class="causes-section" id="causes" aria-labelledby="causes-heading">
+      <div class="content-container">
+        <div class="section-header-split">
+          <div>
+            <span class="section-eyebrow">02 // PRIMARY DRIVERS</span>
+            <h2 class="section-heading" id="causes-heading">
+              Causes of Desertification
+            </h2>
+          </div>
+          <p class="section-lead">
+            Desertification is driven by a combination of human pressures and a warming climate. Move over each card to tilt it in 3D, and click or tap any card to flip and inspect how it degrades the land.
+          </p>
+        </div>
+
+        <div class="causes-grid" id="causes-grid">
+          <!-- 4 Interactive 3D Flip Cards injected by src/main.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. United Nations Section -->
+    <section class="un-section" id="united-nations" aria-labelledby="un-heading">
+      <div class="content-container">
+        <div class="un-hero-grid" id="un-content">
+          <!-- Populated by src/main.js from verified UNCCD & WEF sources -->
+        </div>
+
+        <div class="un-initiatives-grid" id="un-initiatives-grid">
+          <!-- Populated by src/main.js -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Clean Source Footer -->
+  <footer class="site-footer">
+    <div class="content-container footer-inner">
+      <div>
+        <div class="footer-title">Approved Research Sources</div>
+        <p class="footer-note">
+          All statistics, cause explanations, and United Nations actions presented on this site are sourced exclusively from the UNCCD and World Economic Forum publications linked below.
+        </p>
+      </div>
+      <ul class="footer-sources">
+        <li>
+          <a href="https://www.unccd.int/land-and-life/desertification/overview" target="_blank" rel="noopener noreferrer">
+            UNCCD — Desertification Overview ↗
+          </a>
+        </li>
+        <li>
+          <a href="https://data.unccd.int/land-degradation" target="_blank" rel="noopener noreferrer">
+            UNCCD — Land Degradation Data Dashboard (SDG 15.3.1) ↗
+          </a>
+        </li>
+        <li>
+          <a href="https://www.weforum.org/stories/climate-action-and-waste-reduction/what-is-desertification-land-degradation" target="_blank" rel="noopener noreferrer">
+            World Economic Forum — What Is Desertification? ↗
+          </a>
+        </li>
+      </ul>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
