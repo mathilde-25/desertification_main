@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig(({ mode }) => ({
-  base: mode === 'development' ? '/' : '/Desertification_website/',
+  base: mode === 'development' ? '/' : '/desertification_main/',
   server: {
     port: 3000,
     open: false,
