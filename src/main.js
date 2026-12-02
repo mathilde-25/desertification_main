@@ -173,16 +173,6 @@ class DesertificationApp {
 
     const yearSlider = document.getElementById('year-slider');
     const yearDisplay = document.getElementById('year-slider-display');
-    const periodButtons = document.querySelectorAll('.period-btn');
-
-    const syncButtons = () => {
-      periodButtons.forEach((b) => b.classList.remove('active'));
-      if (Math.abs(this.currentYear - 2015) < 0.001) {
-        document.querySelector('.period-btn[data-period="y2015"]')?.classList.add('active');
-      } else if (Math.abs(this.currentYear - 2019) < 0.001) {
-        document.querySelector('.period-btn[data-period="y2019"]')?.classList.add('active');
-      }
-    };
 
     const updateBars = () => {
       const maxScale = 28;
@@ -221,23 +211,10 @@ class DesertificationApp {
       }
     };
 
-    // Period toggle buttons
-    periodButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        this.currentYear = btn.dataset.period === 'y2019' ? 2019 : 2015;
-        if (yearSlider) {
-          yearSlider.value = String(this.currentYear);
-        }
-        syncButtons();
-        updateBars();
-      });
-    });
-
     // Horizontal timeline slider (2015 -> 2019)
     if (yearSlider) {
       yearSlider.addEventListener('input', () => {
         this.currentYear = parseFloat(yearSlider.value);
-        syncButtons();
         updateBars();
       });
     }

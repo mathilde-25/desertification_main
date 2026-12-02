@@ -27,8 +27,8 @@
       }
     };
   </script>
-  <script type="module" crossorigin src="/desertification_main/assets/index-BIltona_.js"></script>
-  <link rel="stylesheet" crossorigin href="/desertification_main/assets/index-DgwEUQu2.css">
+  <script type="module" crossorigin src="/desertification_main/assets/index-djTqPgyl.js"></script>
+  <link rel="stylesheet" crossorigin href="/desertification_main/assets/index-Bj0Ip3GN.css">
 </head>
 <body class="antialiased">
 
@@ -101,33 +101,27 @@
         <!-- Interactive UNCCD SDG 15.3.1 Regional Explorer -->
         <div class="regional-panel" id="regional-panel">
           <div class="regional-header">
-            <div>
-              <span class="regional-kicker">INTERACTIVE DATASET // UNCCD SDG INDICATOR 15.3.1</span>
-              <h3 class="regional-title">Proportion of Degraded Land by Region (2015 vs. 2019)</h3>
-              <p class="regional-sub" id="regional-world-note"></p>
-            </div>
+            <span class="section-eyebrow">INTERACTIVE DATASET // UNCCD SDG INDICATOR 15.3.1</span>
+            <h3 class="section-heading regional-title">Proportion of Degraded Land by Region (2015 vs. 2019)</h3>
+            <p class="section-lead regional-sub" id="regional-world-note"></p>
+          </div>
 
-            <div class="regional-controls" role="group" aria-label="Select reporting period">
-              <button type="button" class="period-btn active" data-period="y2015">2015 Baseline</button>
-              <button type="button" class="period-btn" data-period="y2019">2019 Progress</button>
-              <div class="year-slider-wrap">
-                <div class="year-slider-labels">
-                  <span>2015</span>
-                  <span class="year-slider-current" id="year-slider-display">2015</span>
-                  <span>2019</span>
-                </div>
-                <input
-                  type="range"
-                  id="year-slider"
-                  class="year-slider"
-                  min="2015"
-                  max="2019"
-                  step="0.05"
-                  value="2015"
-                  aria-label="Timeline slider from 2015 to 2019"
-                />
-              </div>
+          <div class="regional-timeline-wrap" role="group" aria-label="Interactive timeline from 2015 to 2019">
+            <div class="year-slider-labels">
+              <span>2015</span>
+              <span class="year-slider-current" id="year-slider-display">2015</span>
+              <span>2019</span>
             </div>
+            <input
+              type="range"
+              id="year-slider"
+              class="year-slider"
+              min="2015"
+              max="2019"
+              step="0.05"
+              value="2015"
+              aria-label="Timeline slider from 2015 to 2019"
+            />
           </div>
 
           <div class="regional-summary-strip" id="regional-summary-strip">
