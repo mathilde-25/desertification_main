@@ -34,36 +34,49 @@ class DesertificationApp {
     const letters = document.querySelectorAll('.impact-letter');
     if (!letters.length) return;
 
-    // Irregular stagger delays and subtle imperfect resting offsets per letter
-    const delays = [0.05, 0.14, 0.09, 0.22, 0.17, 0.28];
-    const startYs = [-56, -64, -50, -60, -54, -62];
-    const startRots = [-2.4, 1.8, -1.5, 2.2, -1.9, 1.4];
-    const overshootYs = [6, 8, 5, 7, 6, 8];
-    const settleYs = [0, 1.5, -0.5, 2, 0.5, 1];
-    const settleRots = [-0.5, 0.35, -0.25, 0.55, -0.35, 0.25];
+    // 2-second initial delay + subtle irregular stagger per letter
+    const baseDelay = 2.0;
+    const staggers = [0.0, 0.12, 0.06, 0.21, 0.15, 0.27];
+
+    // Higher elevated starting positions for a noticeable, weighty fall
+    const startYs = [-240, -285, -225, -270, -255, -295];
+    const startXs = [-10, 6, -4, 12, -8, 8];
+    const startRots = [-14, 11, -8, 16, -12, 9];
+
+    // Heavy overshoot on impact
+    const overshootYs = [8, 10, 7, 9, 8, 10];
+
+    // Natural, slightly chaotic resting positions.
+    // 'P' (idx 2) and 'A' (idx 3) lean toward each other and rest side-by-side.
+    const settleYs = [1, 2.5, 3, 2, 0.5, 2];
+    const settleXs = [-2, 1, 5, -6, 2, -3];
+    const settleRots = [-3.2, 1.8, 9.5, -8.5, 4.2, -5.5];
 
     letters.forEach((letter, idx) => {
-      const i = idx % delays.length;
-      const tl = gsap.timeline({ delay: delays[i] });
+      const i = idx % staggers.length;
+      const tl = gsap.timeline({ delay: baseDelay + staggers[i] });
 
       tl.fromTo(
         letter,
         {
+          x: startXs[i],
           y: startYs[i],
           opacity: 0,
           rotation: startRots[i]
         },
         {
+          x: settleXs[i] * 0.7,
           y: overshootYs[i],
           opacity: 1,
-          rotation: settleRots[i] * 1.4,
-          duration: 0.46,
+          rotation: settleRots[i] * 1.25,
+          duration: 0.68,
           ease: 'power3.in'
         }
       ).to(letter, {
+        x: settleXs[i],
         y: settleYs[i],
         rotation: settleRots[i],
-        duration: 0.28,
+        duration: 0.42,
         ease: 'power2.out'
       });
     });

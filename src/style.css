@@ -317,7 +317,7 @@ body {
 }
 
 .hero-title-wrap {
-  max-width: 72%;
+  max-width: 100%;
   text-align: left;
 }
 
@@ -359,8 +359,15 @@ body {
   margin-bottom: -0.07em;
 }
 
+.hero-title-subline {
+  display: inline-block;
+  white-space: nowrap;
+}
+
 .impact-letter {
   display: inline-block;
+  opacity: 0;
+  transform-origin: center bottom;
   will-change: transform, opacity;
 }
 
