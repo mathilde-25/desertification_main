@@ -43,7 +43,7 @@
   <header class="site-nav" id="site-nav">
     <a href="#hero" class="nav-brand">
       <span class="nav-dot" aria-hidden="true"></span>
-      <span>LAND &amp; LIFE</span>
+      <span>Aridus</span>
     </a>
     <nav class="nav-links" aria-label="Primary sections">
       <a href="#statistics">Statistics</a>
@@ -70,7 +70,7 @@
         <div class="hero-title-wrap">
           <span class="hero-kicker">DESERTIFICATION &amp; LAND DEGRADATION</span>
           <h1 class="hero-title" id="hero-title">
-            IMPACT<br />YOU CAN<br />SEE
+            <span class="hero-title-impact">IMPACT</span><br />YOU CAN<br />SEE
           </h1>
         </div>
 
@@ -111,7 +111,23 @@
             <div class="regional-controls" role="group" aria-label="Select reporting period">
               <button type="button" class="period-btn active" data-period="y2015">2015 Baseline</button>
               <button type="button" class="period-btn" data-period="y2019">2019 Progress</button>
-              <button type="button" class="period-btn" data-period="change">2015 → 2019 Shift</button>
+              <div class="year-slider-wrap">
+                <div class="year-slider-labels">
+                  <span>2015</span>
+                  <span class="year-slider-current" id="year-slider-display">2015</span>
+                  <span>2019</span>
+                </div>
+                <input
+                  type="range"
+                  id="year-slider"
+                  class="year-slider"
+                  min="2015"
+                  max="2019"
+                  step="0.05"
+                  value="2015"
+                  aria-label="Timeline slider from 2015 to 2019"
+                />
+              </div>
             </div>
           </div>
 

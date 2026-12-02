@@ -13,7 +13,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 class DesertificationApp {
   constructor() {
-    this.activePeriod = 'y2015';
+    this.currentYear = 2015;
     this.selectedRegionIndex = 2; // Default highlight: Sub-Saharan Africa
 
     this.initBackground();
@@ -109,30 +109,47 @@ class DesertificationApp {
       </div>
     `).join('');
 
+    const yearSlider = document.getElementById('year-slider');
+    const yearDisplay = document.getElementById('year-slider-display');
+    const periodButtons = document.querySelectorAll('.period-btn');
+
+    const syncButtons = () => {
+      periodButtons.forEach((b) => b.classList.remove('active'));
+      if (Math.abs(this.currentYear - 2015) < 0.001) {
+        document.querySelector('.period-btn[data-period="y2015"]')?.classList.add('active');
+      } else if (Math.abs(this.currentYear - 2019) < 0.001) {
+        document.querySelector('.period-btn[data-period="y2019"]')?.classList.add('active');
+      }
+    };
+
     const updateBars = () => {
-      const maxScale = this.activePeriod === 'change' ? 10 : 28;
+      const maxScale = 28;
+      const progress = Math.min(1, Math.max(0, (this.currentYear - 2015) / 4));
+
+      if (yearDisplay) {
+        const formattedYear =
+          Math.abs(this.currentYear - Math.round(this.currentYear)) < 0.05
+            ? String(Math.round(this.currentYear))
+            : this.currentYear.toFixed(1);
+        yearDisplay.textContent = formattedYear;
+      }
 
       UNCCD_REGIONAL_DATA.forEach((item, idx) => {
         const valEl = document.getElementById(`region-val-${idx}`);
         const fillEl = document.getElementById(`region-fill-${idx}`);
         if (!valEl || !fillEl) return;
 
-        let displayVal = '';
-        let numericWidth = 0;
+        const currentPct = item.y2015 + (item.y2019 - item.y2015) * progress;
+        const diff = currentPct - item.y2015;
+        const pctText = `${currentPct.toFixed(2).replace(/\.00$/, '')}%`;
 
-        if (this.activePeriod === 'y2015') {
-          displayVal = `${item.y2015.toFixed(2).replace(/\.00$/, '')}%`;
-          numericWidth = (item.y2015 / maxScale) * 100;
-        } else if (this.activePeriod === 'y2019') {
-          displayVal = `${item.y2019.toFixed(2).replace(/\.00$/, '')}%`;
-          numericWidth = (item.y2019 / maxScale) * 100;
+        if (progress > 0.001) {
+          valEl.innerHTML = `${pctText} <span class="region-delta">(+${diff.toFixed(2)} pts)</span>`;
         } else {
-          const diff = item.y2019 - item.y2015;
-          displayVal = `+${diff.toFixed(2)} pts`;
-          numericWidth = (diff / maxScale) * 100;
+          valEl.textContent = pctText;
         }
 
-        valEl.textContent = displayVal;
+        const numericWidth = (currentPct / maxScale) * 100;
         fillEl.style.width = `${Math.min(100, Math.max(4, numericWidth))}%`;
       });
 
@@ -143,14 +160,25 @@ class DesertificationApp {
     };
 
     // Period toggle buttons
-    document.querySelectorAll('.period-btn').forEach((btn) => {
+    periodButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.period-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        this.activePeriod = btn.dataset.period;
+        this.currentYear = btn.dataset.period === 'y2019' ? 2019 : 2015;
+        if (yearSlider) {
+          yearSlider.value = String(this.currentYear);
+        }
+        syncButtons();
         updateBars();
       });
     });
+
+    // Horizontal timeline slider (2015 -> 2019)
+    if (yearSlider) {
+      yearSlider.addEventListener('input', () => {
+        this.currentYear = parseFloat(yearSlider.value);
+        syncButtons();
+        updateBars();
+      });
+    }
 
     // Click/keyboard select on region rows
     barsContainer.querySelectorAll('.region-row').forEach((row) => {
