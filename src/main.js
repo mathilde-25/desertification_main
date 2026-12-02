@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { InteractiveBackground } from './components/InteractiveBackground.js';
+import { DesertificationEarth } from './components/DesertificationEarth.js';
 import {
   HERO_STATS,
   UNCCD_WORLD_SUMMARY,
@@ -75,34 +76,48 @@ class DesertificationApp {
     const grid = document.getElementById('stats-grid');
     if (!grid) return;
 
-    grid.innerHTML = HERO_STATS.map((stat) => {
-      const secondaryLink = stat.secondarySource
-        ? `<a href="${stat.secondarySource.url}" target="_blank" rel="noopener noreferrer" class="source-link">${stat.secondarySource.shortLabel} ↗</a>`
-        : '';
+    const byId = Object.fromEntries(HERO_STATS.map((s) => [s.id, s]));
+    const leftStats = [byId['land-degraded'], byId['directly-exposed']].filter(Boolean);
+    const rightStats = [byId['people-impacted'], byId['economic-cost']].filter(Boolean);
+
+    const renderStatItem = (stat, slotClass) => {
+      const hasUpTo = stat.id === 'land-degraded';
+      const prefix = hasUpTo ? '' : stat.prefix;
+      const kickerHtml = hasUpTo ? `<span class="stat-kicker">Up to</span>` : '';
+      const unitHtml = stat.suffix === ' Billion'
+        ? `<span class="stat-unit">${stat.suffix}</span>`
+        : stat.suffix;
 
       return `
-        <article class="stat-card" data-accent="${stat.accent}">
-          <div>
-            <div class="stat-accent-bar ${stat.accent}"></div>
-            <div
-              class="stat-number"
-              data-prefix="${stat.prefix}"
-              data-target="${stat.value}"
-              data-decimals="${stat.decimals}"
-              data-suffix="${stat.suffix}"
-            >${stat.prefix}0${stat.suffix}</div>
-            <h3 class="stat-title">${stat.title}</h3>
-            <p class="stat-desc">${stat.explanation}</p>
-          </div>
-          <div class="stat-sources">
-            <a href="${stat.source.url}" target="_blank" rel="noopener noreferrer" class="source-link">
-              ${stat.source.shortLabel} ↗
-            </a>
-            ${secondaryLink}
-          </div>
+        <article class="stat-editorial-item ${slotClass}" data-accent="${stat.accent}" data-stat-id="${stat.id}">
+          ${kickerHtml}
+          <div
+            class="stat-number"
+            data-prefix="${prefix}"
+            data-target="${stat.value}"
+            data-decimals="${stat.decimals}"
+            data-suffix="${stat.suffix}"
+          >${prefix}0${unitHtml}</div>
+          <h3 class="stat-title">${stat.title}</h3>
+          <div class="stat-underline ${stat.accent}" aria-hidden="true"></div>
         </article>
       `;
-    }).join('');
+    };
+
+    grid.className = 'stats-editorial-stage';
+    grid.innerHTML = `
+      <div class="stats-col stats-col-left">
+        ${leftStats.map((stat, idx) => renderStatItem(stat, idx === 0 ? 'slot-top-left' : 'slot-bottom-left')).join('')}
+      </div>
+      <div class="stats-earth-stage">
+        <div id="stats-earth-canvas" class="stats-earth-canvas" aria-label="Interactive 3D Earth with desertification texture"></div>
+      </div>
+      <div class="stats-col stats-col-right">
+        ${rightStats.map((stat, idx) => renderStatItem(stat, idx === 0 ? 'slot-top-right' : 'slot-bottom-right')).join('')}
+      </div>
+    `;
+
+    this.statsEarth = new DesertificationEarth('stats-earth-canvas');
   }
 
   renderRegionalExplorer() {
@@ -480,12 +495,24 @@ class DesertificationApp {
       }
     );
 
-    // 3. Statistic Cards Reveal & Number Count-Up Animations
-    gsap.from('.stat-card', {
-      y: 40,
+    // 3. Statistic Items Reveal & Number Count-Up Animations
+    gsap.from('.stat-editorial-item', {
+      y: 34,
       opacity: 0,
       duration: 0.75,
-      stagger: 0.1,
+      stagger: 0.12,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '#stats-grid',
+        start: 'top 84%',
+        once: true
+      }
+    });
+
+    gsap.from('.stats-earth-stage', {
+      scale: 0.92,
+      opacity: 0,
+      duration: 0.95,
       ease: 'power3.out',
       scrollTrigger: {
         trigger: '#stats-grid',
@@ -515,7 +542,11 @@ class DesertificationApp {
             decimals > 0
               ? counter.val.toFixed(decimals)
               : Math.round(counter.val).toLocaleString('en-US');
-          el.textContent = `${prefix}${formatted}${suffix}`;
+          if (suffix === ' Billion') {
+            el.innerHTML = `${prefix}${formatted}<span class="stat-unit">${suffix}</span>`;
+          } else {
+            el.textContent = `${prefix}${formatted}${suffix}`;
+          }
         }
       });
     });
