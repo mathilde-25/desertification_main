@@ -1,6 +1,5 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { InteractiveBackground } from './components/InteractiveBackground.js';
 import { DesertificationEarth } from './components/DesertificationEarth.js';
 import {
   HERO_STATS,
@@ -17,17 +16,12 @@ class DesertificationApp {
     this.currentYear = 2015;
     this.selectedRegionIndex = 2; // Default highlight: Sub-Saharan Africa
 
-    this.initBackground();
     this.initHeroEntrance();
     this.renderStatistics();
     this.renderRegionalExplorer();
     this.renderCausesCards();
     this.renderUnitedNationsSection();
     this.initScrollAnimations();
-  }
-
-  initBackground() {
-    this.interactiveBg = new InteractiveBackground('p5-canvas-container');
   }
 
   initHeroEntrance() {
