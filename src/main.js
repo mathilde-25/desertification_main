@@ -17,6 +17,7 @@ class DesertificationApp {
     this.selectedRegionIndex = 2; // Default highlight: Sub-Saharan Africa
 
     this.initBackground();
+    this.initHeroEntrance();
     this.renderStatistics();
     this.renderRegionalExplorer();
     this.renderCausesCards();
@@ -26,6 +27,45 @@ class DesertificationApp {
 
   initBackground() {
     this.interactiveBg = new InteractiveBackground('p5-canvas-container');
+  }
+
+  initHeroEntrance() {
+    const letters = document.querySelectorAll('.impact-letter');
+    if (!letters.length) return;
+
+    // Irregular stagger delays and subtle imperfect resting offsets per letter
+    const delays = [0.05, 0.14, 0.09, 0.22, 0.17, 0.28];
+    const startYs = [-56, -64, -50, -60, -54, -62];
+    const startRots = [-2.4, 1.8, -1.5, 2.2, -1.9, 1.4];
+    const overshootYs = [6, 8, 5, 7, 6, 8];
+    const settleYs = [0, 1.5, -0.5, 2, 0.5, 1];
+    const settleRots = [-0.5, 0.35, -0.25, 0.55, -0.35, 0.25];
+
+    letters.forEach((letter, idx) => {
+      const i = idx % delays.length;
+      const tl = gsap.timeline({ delay: delays[i] });
+
+      tl.fromTo(
+        letter,
+        {
+          y: startYs[i],
+          opacity: 0,
+          rotation: startRots[i]
+        },
+        {
+          y: overshootYs[i],
+          opacity: 1,
+          rotation: settleRots[i] * 1.4,
+          duration: 0.46,
+          ease: 'power3.in'
+        }
+      ).to(letter, {
+        y: settleYs[i],
+        rotation: settleRots[i],
+        duration: 0.28,
+        ease: 'power2.out'
+      });
+    });
   }
 
   /* ============================================================
