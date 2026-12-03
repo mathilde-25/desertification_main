@@ -459,17 +459,27 @@ body {
   contain: layout style;
 }
 
+.stats-col-left {
+  align-items: flex-end;
+}
+
+.stats-col-left .stat-editorial-item {
+  width: fit-content;
+}
+
 .stats-col-right {
   contain: layout style;
   transform: translateZ(0);
 }
 
 .slot-top-left {
-  margin-left: 12%;
+  margin-left: 0;
+  margin-right: 4%;
 }
 
 .slot-bottom-left {
-  margin-left: 8%;
+  margin-left: 0;
+  margin-right: 10%;
 }
 
 .slot-top-right {
@@ -579,11 +589,20 @@ body {
     gap: 28px;
   }
 
+  .stats-col-left {
+    align-items: stretch;
+  }
+
+  .stats-col-left .stat-editorial-item {
+    width: auto;
+  }
+
   .slot-top-left,
   .slot-bottom-left,
   .slot-top-right,
   .slot-bottom-right {
     margin-left: 0;
+    margin-right: 0;
     margin-top: 0;
   }
 }
@@ -788,6 +807,8 @@ body {
   font-size: 0.96rem;
   color: var(--terracotta);
   white-space: nowrap;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .region-delta {

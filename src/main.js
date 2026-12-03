@@ -188,14 +188,9 @@ class DesertificationApp {
         if (!valEl || !fillEl) return;
 
         const currentPct = item.y2015 + (item.y2019 - item.y2015) * progress;
-        const diff = currentPct - item.y2015;
         const pctText = `${currentPct.toFixed(2).replace(/\.00$/, '')}%`;
 
-        if (progress > 0.001) {
-          valEl.innerHTML = `${pctText} <span class="region-delta">(+${diff.toFixed(2)} pts)</span>`;
-        } else {
-          valEl.textContent = pctText;
-        }
+        valEl.textContent = pctText;
 
         const numericWidth = (currentPct / maxScale) * 100;
         fillEl.style.width = `${Math.min(100, Math.max(4, numericWidth))}%`;
@@ -414,7 +409,7 @@ class DesertificationApp {
      GSAP + ScrollTrigger Animations
      ============================================================ */
   initScrollAnimations() {
-    // 1. Pinned Hero Background & Scroll Cue (keep title at fixed size and position)
+    // 1. Pinned Hero Scroll Cue (keep background image and title completely static)
     const heroTl = gsap.timeline({
       scrollTrigger: {
         trigger: '#hero',
@@ -428,12 +423,6 @@ class DesertificationApp {
     });
 
     heroTl
-      .fromTo(
-        '#hero-photo',
-        { scale: 1.08 },
-        { scale: 1, ease: 'none' },
-        0
-      )
       .to(
         '#hero-scroll-cue',
         { opacity: 0, y: 18, ease: 'none' },
