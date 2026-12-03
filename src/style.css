@@ -333,6 +333,7 @@ body {
 .hero-title-wrap {
   max-width: 100%;
   text-align: left;
+  margin-top: -32px;
 }
 
 .hero-kicker {
@@ -452,6 +453,15 @@ body {
   box-shadow: none;
   padding: 0;
   max-width: 340px;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+  contain: layout style;
+}
+
+.stats-col-right {
+  contain: layout style;
+  transform: translateZ(0);
 }
 
 .slot-top-left {
@@ -492,7 +502,7 @@ body {
 }
 
 .stat-editorial-item[data-stat-id="land-degraded"] .stat-number {
-  font-size: clamp(3.6rem, 6.2vw, 5.6rem);
+  font-size: clamp(7.2rem, 12.4vw, 11.2rem);
   line-height: 0.9;
   color: var(--terracotta);
   margin-bottom: 12px;
@@ -637,6 +647,12 @@ body {
   color: rgba(56, 41, 31, 0.72);
   letter-spacing: 0.06em;
   margin-bottom: 12px;
+}
+
+.year-slider-labels > span:first-child,
+.year-slider-labels > span:last-child {
+  font-size: 2.55rem;
+  line-height: 1;
 }
 
 .year-slider-current {

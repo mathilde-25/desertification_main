@@ -28,8 +28,8 @@ class DesertificationApp {
     const letters = document.querySelectorAll('.impact-letter');
     if (!letters.length) return;
 
-    // 2-second initial delay + subtle irregular stagger per letter
-    const baseDelay = 2.0;
+    // 1-second initial delay + subtle irregular stagger per letter
+    const baseDelay = 1.0;
     const staggers = [0.0, 0.12, 0.06, 0.21, 0.15, 0.27];
 
     // Higher elevated starting positions for a noticeable, weighty fall
@@ -91,9 +91,9 @@ class DesertificationApp {
       const hasUpTo = stat.id === 'land-degraded';
       const prefix = hasUpTo ? '' : stat.prefix;
       const kickerHtml = hasUpTo ? `<span class="stat-kicker">Up to</span>` : '';
-      const unitHtml = stat.suffix === ' Billion'
-        ? `<span class="stat-unit">${stat.suffix}</span>`
-        : stat.suffix;
+      const valueHtml = stat.suffix === ' Billion'
+        ? `<span class="stat-count-val">${prefix}0</span><span class="stat-unit">${stat.suffix}</span>`
+        : `<span class="stat-count-val">${prefix}0${stat.suffix}</span>`;
 
       return `
         <article class="stat-editorial-item ${slotClass}" data-accent="${stat.accent}" data-stat-id="${stat.id}">
@@ -104,7 +104,7 @@ class DesertificationApp {
             data-target="${stat.value}"
             data-decimals="${stat.decimals}"
             data-suffix="${stat.suffix}"
-          >${prefix}0${unitHtml}</div>
+          >${valueHtml}</div>
           <h3 class="stat-title">${stat.title}</h3>
           <div class="stat-underline ${stat.accent}" aria-hidden="true"></div>
         </article>
@@ -179,11 +179,7 @@ class DesertificationApp {
       const progress = Math.min(1, Math.max(0, (this.currentYear - 2015) / 4));
 
       if (yearDisplay) {
-        const formattedYear =
-          Math.abs(this.currentYear - Math.round(this.currentYear)) < 0.05
-            ? String(Math.round(this.currentYear))
-            : this.currentYear.toFixed(1);
-        yearDisplay.textContent = formattedYear;
+        yearDisplay.textContent = String(Math.round(this.currentYear));
       }
 
       UNCCD_REGIONAL_DATA.forEach((item, idx) => {
@@ -211,10 +207,10 @@ class DesertificationApp {
       }
     };
 
-    // Horizontal timeline slider (2015 -> 2019)
+    // Horizontal timeline slider (2015 -> 2019, whole-year increments)
     if (yearSlider) {
       yearSlider.addEventListener('input', () => {
-        this.currentYear = parseFloat(yearSlider.value);
+        this.currentYear = Math.round(parseFloat(yearSlider.value));
         updateBars();
       });
     }
@@ -418,49 +414,31 @@ class DesertificationApp {
      GSAP + ScrollTrigger Animations
      ============================================================ */
   initScrollAnimations() {
-    const mm = gsap.matchMedia();
-
-    // 1. Pinned Hero Scale Animation (large -> small linked directly to scroll)
-    const setupHeroPin = (startScale, endScale) => {
-      const heroTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: '#hero',
-          start: 'top top',
-          end: '+=95%',
-          pin: true,
-          pinSpacing: true,
-          scrub: 0.65,
-          invalidateOnRefresh: true
-        }
-      });
-
-      heroTl
-        .fromTo(
-          '#hero-title',
-          { scale: startScale },
-          { scale: endScale, ease: 'none' },
-          0
-        )
-        .fromTo(
-          '#hero-photo',
-          { scale: 1.08 },
-          { scale: 1, ease: 'none' },
-          0
-        )
-        .to(
-          '#hero-scroll-cue',
-          { opacity: 0, y: 18, ease: 'none' },
-          0
-        );
-    };
-
-    mm.add('(min-width: 769px)', () => {
-      setupHeroPin(1.36, 0.62);
+    // 1. Pinned Hero Background & Scroll Cue (keep title at fixed size and position)
+    const heroTl = gsap.timeline({
+      scrollTrigger: {
+        trigger: '#hero',
+        start: 'top top',
+        end: '+=95%',
+        pin: true,
+        pinSpacing: true,
+        scrub: 0.65,
+        invalidateOnRefresh: true
+      }
     });
 
-    mm.add('(max-width: 768px)', () => {
-      setupHeroPin(1.12, 0.72);
-    });
+    heroTl
+      .fromTo(
+        '#hero-photo',
+        { scale: 1.08 },
+        { scale: 1, ease: 'none' },
+        0
+      )
+      .to(
+        '#hero-scroll-cue',
+        { opacity: 0, y: 18, ease: 'none' },
+        0
+      );
 
     // 2. Next Section Text Gradually Moves Into View on Scroll
     gsap.fromTo(
@@ -486,6 +464,7 @@ class DesertificationApp {
       duration: 0.75,
       stagger: 0.12,
       ease: 'power3.out',
+      force3D: true,
       scrollTrigger: {
         trigger: '#stats-grid',
         start: 'top 84%',
@@ -510,6 +489,7 @@ class DesertificationApp {
       const decimals = parseInt(el.dataset.decimals || '0', 10);
       const prefix = el.dataset.prefix || '';
       const suffix = el.dataset.suffix || '';
+      const countEl = el.querySelector('.stat-count-val');
       const counter = { val: 0 };
 
       gsap.to(counter, {
@@ -526,7 +506,11 @@ class DesertificationApp {
             decimals > 0
               ? counter.val.toFixed(decimals)
               : Math.round(counter.val).toLocaleString('en-US');
-          if (suffix === ' Billion') {
+          if (countEl) {
+            countEl.textContent = suffix === ' Billion'
+              ? `${prefix}${formatted}`
+              : `${prefix}${formatted}${suffix}`;
+          } else if (suffix === ' Billion') {
             el.innerHTML = `${prefix}${formatted}<span class="stat-unit">${suffix}</span>`;
           } else {
             el.textContent = `${prefix}${formatted}${suffix}`;
