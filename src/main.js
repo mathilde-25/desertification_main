@@ -113,15 +113,13 @@ class DesertificationApp {
 
     grid.className = 'stats-editorial-stage';
     grid.innerHTML = `
-      <div class="stats-col stats-col-left">
-        ${leftStats.map((stat, idx) => renderStatItem(stat, idx === 0 ? 'slot-top-left' : 'slot-bottom-left')).join('')}
-      </div>
+      ${leftStats[0] ? renderStatItem(leftStats[0], 'slot-top-left') : ''}
+      ${rightStats[0] ? renderStatItem(rightStats[0], 'slot-top-right') : ''}
       <div class="stats-earth-stage">
         <div id="stats-earth-canvas" class="stats-earth-canvas" aria-label="Interactive 3D Earth with desertification texture"></div>
       </div>
-      <div class="stats-col stats-col-right">
-        ${rightStats.map((stat, idx) => renderStatItem(stat, idx === 0 ? 'slot-top-right' : 'slot-bottom-right')).join('')}
-      </div>
+      ${leftStats[1] ? renderStatItem(leftStats[1], 'slot-bottom-left') : ''}
+      ${rightStats[1] ? renderStatItem(rightStats[1], 'slot-bottom-right') : ''}
     `;
 
     this.statsEarth = new DesertificationEarth('stats-earth-canvas');
@@ -265,7 +263,7 @@ class DesertificationApp {
                   <span class="cause-number">${card.number}</span>
                   <h3 class="cause-front-title">${card.title}</h3>
                   <p class="cause-front-sub">${card.subtitle}</p>
-                  <span class="cause-flip-hint">Click or tap to flip ↻</span>
+                  <span class="cause-flip-hint">click to flip ↻</span>
                 </div>
               </div>
 

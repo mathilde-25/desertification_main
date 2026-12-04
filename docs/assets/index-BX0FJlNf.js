@@ -3884,15 +3884,13 @@ void main() {
           <div class="stat-underline ${a.accent}" aria-hidden="true"></div>
         </article>
       `};t.className="stats-editorial-stage",t.innerHTML=`
-      <div class="stats-col stats-col-left">
-        ${n.map((a,o)=>s(a,o===0?"slot-top-left":"slot-bottom-left")).join("")}
-      </div>
+      ${n[0]?s(n[0],"slot-top-left"):""}
+      ${i[0]?s(i[0],"slot-top-right"):""}
       <div class="stats-earth-stage">
         <div id="stats-earth-canvas" class="stats-earth-canvas" aria-label="Interactive 3D Earth with desertification texture"></div>
       </div>
-      <div class="stats-col stats-col-right">
-        ${i.map((a,o)=>s(a,o===0?"slot-top-right":"slot-bottom-right")).join("")}
-      </div>
+      ${n[1]?s(n[1],"slot-bottom-left"):""}
+      ${i[1]?s(i[1],"slot-bottom-right"):""}
     `,this.statsEarth=new $S("stats-earth-canvas")}renderRegionalExplorer(){const t=document.getElementById("regional-world-note"),e=document.getElementById("regional-summary-strip"),n=document.getElementById("regional-bars"),i=document.getElementById("regional-active-insight");if(!e||!n)return;t&&(t.textContent=rc.estimatesNote),e.innerHTML=`
       <div class="summary-chip">
         <span class="summary-chip-label">Reported Degraded Land (World)</span>
@@ -3944,7 +3942,7 @@ void main() {
                   <span class="cause-number">${e.number}</span>
                   <h3 class="cause-front-title">${e.title}</h3>
                   <p class="cause-front-sub">${e.subtitle}</p>
-                  <span class="cause-flip-hint">Click or tap to flip ↻</span>
+                  <span class="cause-flip-hint">click to flip ↻</span>
                 </div>
               </div>
 
