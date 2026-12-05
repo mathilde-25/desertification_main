@@ -354,7 +354,6 @@ class DesertificationApp {
       heroGrid.innerHTML = `
         <div>
           <span class="section-eyebrow">03 // ${UN_SECTION_CONTENT.eyebrow}</span>
-          <h2 class="section-heading" id="un-heading">${UN_SECTION_CONTENT.heading}</h2>
           <p class="section-lead">${UN_SECTION_CONTENT.lead}</p>
 
           <div class="un-pillars-list">
@@ -534,6 +533,18 @@ class DesertificationApp {
     });
 
     // 6. United Nations Section Reveal
+    gsap.from('#un-heading', {
+      x: '55vw',
+      opacity: 0,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: '#un-heading',
+        start: 'top 95%',
+        end: 'top 15%',
+        scrub: 1.5
+      }
+    });
+
     gsap.from('#un-content > *', {
       y: 36,
       opacity: 0,

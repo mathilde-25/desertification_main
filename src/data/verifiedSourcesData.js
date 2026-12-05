@@ -224,7 +224,7 @@ export const CAUSES_CARDS = [
 
 export const UN_SECTION_CONTENT = {
   eyebrow: 'GLOBAL GOVERNANCE & RESTORATION',
-  heading: 'How the United Nations Is Combating Desertification',
+  heading: 'UNITED NATIONS AGAINST DESERTIFICATION',
   lead:
     'Through the United Nations Convention to Combat Desertification (UNCCD) and the 2030 Agenda for Sustainable Development, the UN is coordinating science, policy, and global action to avoid, reduce, and reverse land degradation.',
   image: `${import.meta.env.BASE_URL}images/un-restoration.jpg`,
