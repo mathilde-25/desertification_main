@@ -185,7 +185,7 @@ class DesertificationApp {
           btn.classList.toggle('is-active', Number(btn.dataset.year) === activeYear);
         });
         if (scrollTrack) {
-          const itemWidth = 96;
+          const itemWidth = items[0] ? items[0].offsetWidth : 200;
           const offsetPx = -(clamped - 2015) * itemWidth;
           gsap.set(timelineTrack, { x: offsetPx });
         }

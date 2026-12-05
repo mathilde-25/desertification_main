@@ -17,8 +17,8 @@ export class RegionalPrisms3D {
     this.currentYear = 2015;
     this.selectedIndex = 2; // Sub-Saharan Africa default
     this.maxScalePct = 26;
-    this.maxPrismHeight = 5.1;
-    this.minPrismHeight = 0.68;
+    this.maxPrismHeight = 5.9;
+    this.minPrismHeight = 0.85;
 
     this.width = this.container.clientWidth || 1000;
     this.height = this.container.clientHeight || 460;
@@ -45,10 +45,10 @@ export class RegionalPrisms3D {
     this.scene = new THREE.Scene();
 
     const aspect = this.width / this.height;
-    this.camera = new THREE.PerspectiveCamera(32, aspect, 0.1, 100);
+    this.camera = new THREE.PerspectiveCamera(34, aspect, 0.1, 100);
     // Slight 3/4 perspective so front, left-side, and top faces are clearly visible
-    this.camera.position.set(-4.8, 5.5, 18.8);
-    this.camera.lookAt(0, 2.05, 0);
+    this.camera.position.set(-5.4, 5.8, 20.6);
+    this.camera.lookAt(0, 2.35, 0);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     this.renderer.setSize(this.width, this.height);
@@ -95,7 +95,7 @@ export class RegionalPrisms3D {
   createPrisms() {
     this.prisms = [];
     // Base unit box shifted up by 0.5 so scale.y grows upward from y = 0
-    const baseGeo = new THREE.BoxGeometry(1.18, 1, 1.18);
+    const baseGeo = new THREE.BoxGeometry(1.42, 1, 1.42);
     baseGeo.translate(0, 0.5, 0);
 
     this.data.forEach((item, dataIdx) => {
@@ -178,7 +178,7 @@ export class RegionalPrisms3D {
   }
 
   getSlotSpacing() {
-    return this.width < 640 ? 1.65 : 2.24;
+    return this.width < 640 ? 1.95 : 2.75;
   }
 
   setYear(year, immediate = false) {
@@ -240,7 +240,7 @@ export class RegionalPrisms3D {
       p.pctEl.textContent = `${p.currentPct.toFixed(2).replace(/\.00$/, '')}%`;
 
       // Base-front position for rank number (01..07)
-      baseVec.set(p.mesh.position.x, 0.22, 0.62);
+      baseVec.set(p.mesh.position.x, 0.25, 0.74);
       baseVec.project(this.camera);
       const bx = (baseVec.x * 0.5 + 0.5) * this.width;
       const by = (-baseVec.y * 0.5 + 0.5) * this.height;
