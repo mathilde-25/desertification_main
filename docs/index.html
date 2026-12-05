@@ -27,8 +27,8 @@
       }
     };
   </script>
-  <script type="module" crossorigin src="/desertification_main/assets/index-CC8GPF7_.js"></script>
-  <link rel="stylesheet" crossorigin href="/desertification_main/assets/index-BwoyumY0.css">
+  <script type="module" crossorigin src="/desertification_main/assets/index-DS6kQyhL.js"></script>
+  <link rel="stylesheet" crossorigin href="/desertification_main/assets/index-BJMKcY5y.css">
 </head>
 <body class="antialiased">
 
@@ -106,42 +106,45 @@
             <p class="section-lead regional-sub" id="regional-world-note"></p>
           </div>
 
-          <div class="regional-timeline-wrap" role="group" aria-label="Interactive timeline from 2015 to 2019">
-            <div class="year-slider-labels">
-              <span>2015</span>
-              <span class="year-slider-current" id="year-slider-display">2015</span>
-              <span>2019</span>
-            </div>
-            <input
-              type="range"
-              id="year-slider"
-              class="year-slider"
-              min="2015"
-              max="2019"
-              step="1"
-              value="2015"
-              aria-label="Timeline slider from 2015 to 2019"
-            />
-          </div>
-
           <div class="regional-summary-strip" id="regional-summary-strip">
             <!-- World summary metrics injected by src/main.js -->
           </div>
 
-          <div class="regional-bars" id="regional-bars">
-            <!-- Interactive regional bars injected by src/main.js -->
-          </div>
+          <div class="regional-interactive-stage" id="regional-interactive-stage">
+            <div class="regional-prisms-stage">
+              <div id="regional-prisms-canvas" class="regional-prisms-canvas" aria-label="3D regional land degradation columns"></div>
+              <div id="regional-prisms-labels" class="regional-prisms-labels"></div>
+            </div>
 
-          <div class="regional-footer">
-            <span id="regional-active-insight" class="regional-insight"></span>
-            <a
-              href="https://data.unccd.int/land-degradation"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="source-link"
-            >
-              Source: UNCCD Data Dashboard ↗
-            </a>
+            <!-- Compact Webflow IX2-inspired Scrollable Timeline (2015–2019) -->
+            <div class="ix-timeline-wrap" role="region" aria-label="Interactive timeline from 2015 to 2019">
+              <div class="ix-timeline-pill">
+                <span class="ix-timeline-tag">YEAR</span>
+                <div class="ix-timeline-viewport">
+                  <div class="ix-timeline-center-marker" aria-hidden="true"></div>
+                  <div class="ix-timeline-track" id="ix-timeline-track">
+                    <button type="button" class="ix-year-item is-active" data-year="2015">2015</button>
+                    <button type="button" class="ix-year-item" data-year="2016">2016</button>
+                    <button type="button" class="ix-year-item" data-year="2017">2017</button>
+                    <button type="button" class="ix-year-item" data-year="2018">2018</button>
+                    <button type="button" class="ix-year-item" data-year="2019">2019</button>
+                  </div>
+                </div>
+                <span class="ix-timeline-hint">SCROLL</span>
+              </div>
+            </div>
+
+            <div class="regional-footer">
+              <span id="regional-active-insight" class="regional-insight"></span>
+              <a
+                href="https://data.unccd.int/land-degradation"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="source-link"
+              >
+                Source: UNCCD Data Dashboard ↗
+              </a>
+            </div>
           </div>
         </div>
       </div>

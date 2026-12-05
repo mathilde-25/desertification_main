@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DesertificationEarth } from './components/DesertificationEarth.js';
+import { RegionalPrisms3D } from './components/RegionalPrisms3D.js';
 import {
   HERO_STATS,
   UNCCD_WORLD_SUMMARY,
@@ -128,10 +129,10 @@ class DesertificationApp {
   renderRegionalExplorer() {
     const worldNote = document.getElementById('regional-world-note');
     const summaryStrip = document.getElementById('regional-summary-strip');
-    const barsContainer = document.getElementById('regional-bars');
     const insightEl = document.getElementById('regional-active-insight');
+    const timelineTrack = document.getElementById('ix-timeline-track');
 
-    if (!summaryStrip || !barsContainer) return;
+    if (!summaryStrip) return;
 
     if (worldNote) {
       worldNote.textContent = UNCCD_WORLD_SUMMARY.estimatesNote;
@@ -152,80 +153,55 @@ class DesertificationApp {
       </div>
     `;
 
-    barsContainer.innerHTML = UNCCD_REGIONAL_DATA.map((item, idx) => `
-      <div
-        class="region-row ${idx === this.selectedRegionIndex ? 'is-selected' : ''}"
-        data-index="${idx}"
-        role="button"
-        tabindex="0"
-      >
-        <div class="region-row-top">
-          <span class="region-name">${item.region}</span>
-          <span class="region-pct" id="region-val-${idx}">0%</span>
-        </div>
-        <div class="region-track">
-          <div class="region-fill" id="region-fill-${idx}"></div>
-        </div>
-      </div>
-    `).join('');
-
-    const yearSlider = document.getElementById('year-slider');
-    const yearDisplay = document.getElementById('year-slider-display');
-
-    const updateBars = () => {
-      const maxScale = 28;
-      const progress = Math.min(1, Math.max(0, (this.currentYear - 2015) / 4));
-
-      if (yearDisplay) {
-        yearDisplay.textContent = String(Math.round(this.currentYear));
-      }
-
-      UNCCD_REGIONAL_DATA.forEach((item, idx) => {
-        const valEl = document.getElementById(`region-val-${idx}`);
-        const fillEl = document.getElementById(`region-fill-${idx}`);
-        if (!valEl || !fillEl) return;
-
-        const currentPct = item.y2015 + (item.y2019 - item.y2015) * progress;
-        const pctText = `${currentPct.toFixed(2).replace(/\.00$/, '')}%`;
-
-        valEl.textContent = pctText;
-
-        const numericWidth = (currentPct / maxScale) * 100;
-        fillEl.style.width = `${Math.min(100, Math.max(4, numericWidth))}%`;
-      });
-
-      const activeRegion = UNCCD_REGIONAL_DATA[this.selectedRegionIndex];
+    const updateInsight = (regionIdx) => {
+      this.selectedRegionIndex = regionIdx;
+      const activeRegion = UNCCD_REGIONAL_DATA[regionIdx];
       if (insightEl && activeRegion) {
         insightEl.textContent = `${activeRegion.region}: ${activeRegion.note}`;
       }
     };
 
-    // Horizontal timeline slider (2015 -> 2019, whole-year increments)
-    if (yearSlider) {
-      yearSlider.addEventListener('input', () => {
-        this.currentYear = Math.round(parseFloat(yearSlider.value));
-        updateBars();
+    this.regionalPrisms = new RegionalPrisms3D(
+      'regional-prisms-canvas',
+      'regional-prisms-labels',
+      UNCCD_REGIONAL_DATA,
+      updateInsight
+    );
+
+    updateInsight(this.selectedRegionIndex);
+
+    this.setTimelineYear = (yearFloat, scrollTrack = true) => {
+      const clamped = Math.min(2019, Math.max(2015, yearFloat));
+      this.currentYear = clamped;
+      const activeYear = Math.round(clamped);
+
+      if (this.regionalPrisms) {
+        this.regionalPrisms.setYear(clamped);
+      }
+
+      if (timelineTrack) {
+        const items = timelineTrack.querySelectorAll('.ix-year-item');
+        items.forEach((btn) => {
+          btn.classList.toggle('is-active', Number(btn.dataset.year) === activeYear);
+        });
+        if (scrollTrack) {
+          const itemWidth = 96;
+          const offsetPx = -(clamped - 2015) * itemWidth;
+          gsap.set(timelineTrack, { x: offsetPx });
+        }
+      }
+    };
+
+    if (timelineTrack) {
+      timelineTrack.querySelectorAll('.ix-year-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetYear = Number(btn.dataset.year);
+          this.setTimelineYear(targetYear, true);
+        });
       });
     }
 
-    // Click/keyboard select on region rows
-    barsContainer.querySelectorAll('.region-row').forEach((row) => {
-      const selectRow = () => {
-        this.selectedRegionIndex = Number(row.dataset.index);
-        barsContainer.querySelectorAll('.region-row').forEach((r) => r.classList.remove('is-selected'));
-        row.classList.add('is-selected');
-        updateBars();
-      };
-      row.addEventListener('click', selectRow);
-      row.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          selectRow();
-        }
-      });
-    });
-
-    updateBars();
+    this.setTimelineYear(2015, true);
   }
 
   /* ============================================================
@@ -505,18 +481,21 @@ class DesertificationApp {
       });
     });
 
-    // 4. Regional Explorer Reveal
-    gsap.from('#regional-panel', {
-      y: 44,
-      opacity: 0,
-      duration: 0.85,
-      ease: 'power3.out',
-      scrollTrigger: {
-        trigger: '#regional-panel',
-        start: 'top 85%',
-        once: true
-      }
-    });
+    // 4. Scroll-driven Interactive 3D Columns + Webflow-style Horizontal Timeline (2015 -> 2019)
+    const stageEl = document.getElementById('regional-interactive-stage');
+    if (stageEl && this.setTimelineYear) {
+      ScrollTrigger.create({
+        trigger: stageEl,
+        start: 'top 92px',
+        end: '+=1100',
+        pin: true,
+        scrub: 0.45,
+        onUpdate: (self) => {
+          const yearFloat = 2015 + self.progress * 4;
+          this.setTimelineYear(yearFloat, true);
+        }
+      });
+    }
 
     // 5. Four 3D Causes Cards Reveal
     gsap.from('.cause-card-perspective', {
