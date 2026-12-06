@@ -46,9 +46,7 @@ export class RegionalPrisms3D {
 
     const aspect = this.width / this.height;
     this.camera = new THREE.PerspectiveCamera(34, aspect, 0.1, 100);
-    // Slight 3/4 perspective so front, left-side, and top faces are clearly visible
-    this.camera.position.set(-5.4, 5.8, 20.6);
-    this.camera.lookAt(0, 2.35, 0);
+    this.updateCameraForAspect(aspect);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     this.renderer.setSize(this.width, this.height);
@@ -233,8 +231,10 @@ export class RegionalPrisms3D {
       const x = (tempVec.x * 0.5 + 0.5) * this.width;
       const y = (-tempVec.y * 0.5 + 0.5) * this.height;
 
-      // Alternate slight stem offset on adjacent short columns to prevent horizontal overlap
-      const stemBoost = p.rank % 2 === 1 && p.currentHeight < 2.6 ? 18 : 0;
+      // Alternate slight stem offset on adjacent columns on narrow screens to avoid label collision
+      const stemBoost = this.width < 640
+        ? (p.rank % 3) * 26
+        : (p.rank % 2 === 1 && p.currentHeight < 2.6 ? 18 : 0);
 
       p.labelEl.style.transform = `translate(${x}px, ${y - stemBoost}px) translate(-50%, -100%)`;
       p.pctEl.textContent = `${p.currentPct.toFixed(2).replace(/\.00$/, '')}%`;
@@ -248,6 +248,18 @@ export class RegionalPrisms3D {
     });
   }
 
+  updateCameraForAspect(aspect) {
+    if (aspect < 1.35) {
+      const zDist = Math.min(34, 20.6 * (1.42 / Math.max(0.68, aspect)));
+      const xOffset = aspect < 1.0 ? -2.4 : -4.2;
+      this.camera.position.set(xOffset, 5.6, zDist);
+      this.camera.lookAt(0, 2.55, 0);
+    } else {
+      this.camera.position.set(-5.4, 5.8, 20.6);
+      this.camera.lookAt(0, 2.35, 0);
+    }
+  }
+
   setupResize() {
     const onResize = () => {
       if (!this.container) return;
@@ -257,6 +269,7 @@ export class RegionalPrisms3D {
       this.width = w;
       this.height = h;
       this.camera.aspect = w / h;
+      this.updateCameraForAspect(w / h);
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(w, h);
       this.setYear(this.currentYear, false);

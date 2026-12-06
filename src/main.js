@@ -18,11 +18,21 @@ class DesertificationApp {
     this.selectedRegionIndex = 2; // Default highlight: Sub-Saharan Africa
 
     this.initHeroEntrance();
+    this.initBackToTopLinks();
     this.renderStatistics();
     this.renderRegionalExplorer();
     this.renderCausesCards();
     this.renderUnitedNationsSection();
     this.initScrollAnimations();
+  }
+
+  initBackToTopLinks() {
+    document.querySelectorAll('.nav-brand, .footer-logo-link').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
   }
 
   initHeroEntrance() {
@@ -202,6 +212,9 @@ class DesertificationApp {
     }
 
     this.setTimelineYear(2015, true);
+    window.addEventListener('resize', () => {
+      this.setTimelineYear(this.currentYear, true);
+    }, { passive: true });
   }
 
   /* ============================================================
@@ -325,7 +338,6 @@ class DesertificationApp {
   renderUnitedNationsSection() {
     const introEl = document.getElementById('un-content');
     const pillarsGrid = document.getElementById('un-pillars-grid');
-    const initiativesGrid = document.getElementById('un-initiatives-grid');
 
     if (introEl) {
       introEl.innerHTML = `
@@ -341,23 +353,6 @@ class DesertificationApp {
           <h3 class="un-pillar-title">${pillar.title}</h3>
           <p class="un-pillar-body">${pillar.body}</p>
         </div>
-      `).join('');
-    }
-
-    if (initiativesGrid) {
-      initiativesGrid.innerHTML = UN_SECTION_CONTENT.initiatives.map((item) => `
-        <article class="un-initiative-card">
-          <div>
-            <span class="un-initiative-badge">${item.badge}</span>
-            <h3 class="un-initiative-title">${item.title}</h3>
-            <p class="un-initiative-desc">${item.description}</p>
-          </div>
-          <div>
-            <a href="${item.source.url}" target="_blank" rel="noopener noreferrer" class="source-link">
-              ${item.source.shortLabel} ↗
-            </a>
-          </div>
-        </article>
       `).join('');
     }
 
@@ -681,19 +676,6 @@ class DesertificationApp {
       scrollTrigger: {
         trigger: '#united-nations',
         start: 'top 82%',
-        once: true
-      }
-    });
-
-    gsap.from('.un-initiative-card', {
-      y: 32,
-      opacity: 0,
-      duration: 0.75,
-      stagger: 0.12,
-      ease: 'power3.out',
-      scrollTrigger: {
-        trigger: '#un-initiatives-grid',
-        start: 'top 86%',
         once: true
       }
     });
