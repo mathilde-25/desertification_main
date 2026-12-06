@@ -1403,6 +1403,354 @@ body {
 }
 
 /* ============================================================
+   04b. Interactive UN Spider Diagram
+   ============================================================ */
+.un-spider-section {
+  margin-top: 72px;
+  position: relative;
+}
+
+.un-spider-stage {
+  --hub-size: clamp(236px, 25vw, 296px);
+  --node-size: clamp(220px, 23vw, 268px);
+  position: relative;
+  width: 100%;
+  max-width: 1020px;
+  height: clamp(540px, 55vw, 650px);
+  margin: 0 auto;
+}
+
+.un-spider-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  overflow: visible;
+}
+
+.un-spider-line {
+  stroke: rgba(56, 41, 31, 0.24);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transition: stroke 0.35s ease, stroke-width 0.35s ease, stroke-opacity 0.35s ease;
+}
+
+.un-spider-line.is-highlighted {
+  stroke: #009EDB;
+  stroke-width: 2.25;
+}
+
+/* Central United Nations Hub Circle */
+.un-spider-hub {
+  position: absolute;
+  left: 50%;
+  top: 73%;
+  transform: translate(-50%, -50%);
+  width: var(--hub-size);
+  height: var(--hub-size);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFFDF7 0%, #FAF4E1 62%, #EFE2C4 100%);
+  border: 1.5px solid rgba(56, 41, 31, 0.16);
+  box-shadow:
+    0 22px 52px rgba(56, 41, 31, 0.14),
+    0 4px 14px rgba(56, 41, 31, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  z-index: 2;
+}
+
+.un-spider-hub-logo {
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Interactive Satellite Circles */
+.un-spider-node {
+  position: absolute;
+  transform: translate(-50%, -50%) translateZ(0);
+  width: var(--node-size);
+  height: var(--node-size);
+  border-radius: 50%;
+  background: rgba(250, 244, 225, 0.94);
+  border: 1.5px solid rgba(56, 41, 31, 0.16);
+  box-shadow:
+    0 16px 38px rgba(56, 41, 31, 0.11),
+    0 3px 10px rgba(56, 41, 31, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  padding: 28px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  z-index: 2;
+  font: inherit;
+  color: var(--dark-brown);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color 0.38s ease,
+    box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.un-spider-node--left {
+  left: 17%;
+  top: 40%;
+}
+
+.un-spider-node--center {
+  left: 50%;
+  top: 22%;
+}
+
+.un-spider-node--right {
+  left: 83%;
+  top: 40%;
+}
+
+.un-spider-node:focus-visible {
+  outline: 3px solid #009EDB;
+  outline-offset: 5px;
+}
+
+/* Stage 1: Progressive Circular Blue Fill */
+.un-node-fill {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: #009EDB;
+  transform: scale(0);
+  transform-origin: 50% 62%;
+  z-index: 1;
+  pointer-events: none;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+  will-change: transform;
+}
+
+/* Default Title Layer */
+.un-node-default {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  pointer-events: none;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 0.26s ease 0.14s,
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
+}
+
+.un-node-title {
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.25vw, 1.12rem);
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--dark-brown);
+  max-width: 18ch;
+}
+
+/* Stage 2: Revealed Description Layer */
+.un-node-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 25px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.24s ease 0s,
+    transform 0.28s cubic-bezier(0.4, 0, 0.2, 1) 0s;
+  will-change: opacity, transform;
+}
+
+.un-node-desc {
+  font-size: clamp(0.70rem, 0.88vw, 0.79rem);
+  line-height: 1.44;
+  color: #FFFFFF;
+  font-weight: 500;
+  max-width: 30ch;
+}
+
+/* Active / Hover State */
+@media (hover: hover) and (pointer: fine) {
+  .un-spider-node:hover {
+    border-color: #009EDB;
+    box-shadow:
+      0 22px 48px rgba(0, 158, 219, 0.24),
+      0 6px 18px rgba(56, 41, 31, 0.12);
+    transform: translate(-50%, -50%) scale(1.03) translateZ(0);
+  }
+
+  .un-spider-node:hover .un-node-fill {
+    transform: scale(1.04);
+    transition-delay: 0s;
+  }
+
+  .un-spider-node:hover .un-node-default {
+    opacity: 0;
+    transform: translateY(-10px);
+    transition:
+      opacity 0.2s ease 0s,
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0s;
+  }
+
+  .un-spider-node:hover .un-node-reveal {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.15s,
+      transform 0.50s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+  }
+}
+
+.un-spider-node.is-active,
+.un-spider-node:focus-visible {
+  border-color: #009EDB;
+  box-shadow:
+    0 22px 48px rgba(0, 158, 219, 0.24),
+    0 6px 18px rgba(56, 41, 31, 0.12);
+  transform: translate(-50%, -50%) scale(1.03) translateZ(0);
+}
+
+.un-spider-node.is-active .un-node-fill,
+.un-spider-node:focus-visible .un-node-fill {
+  transform: scale(1.04);
+  transition-delay: 0s;
+}
+
+.un-spider-node.is-active .un-node-default,
+.un-spider-node:focus-visible .un-node-default {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    opacity 0.2s ease 0s,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0s;
+}
+
+.un-spider-node.is-active .un-node-reveal,
+.un-spider-node:focus-visible .un-node-reveal {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.15s,
+    transform 0.50s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+
+/* Tablet Adjustments */
+@media (max-width: 900px) {
+  .un-spider-stage {
+    --hub-size: 224px;
+    --node-size: 214px;
+    height: 550px;
+  }
+
+  .un-spider-node {
+    padding: 24px 20px;
+  }
+
+  .un-node-reveal {
+    padding: 22px 20px;
+  }
+
+  .un-node-desc {
+    font-size: 0.71rem;
+    line-height: 1.38;
+  }
+}
+
+/* Mobile Responsive Stack */
+@media (max-width: 680px) {
+  .un-spider-section {
+    margin-top: 52px;
+  }
+
+  .un-spider-stage {
+    --hub-size: 216px;
+    --node-size: 274px;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    padding: 8px 0;
+  }
+
+  .un-spider-hub,
+  .un-spider-node {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+  }
+
+  .un-spider-hub {
+    order: 1;
+  }
+
+  .un-spider-node--left {
+    order: 2;
+  }
+
+  .un-spider-node--center {
+    order: 3;
+  }
+
+  .un-spider-node--right {
+    order: 4;
+  }
+
+  .un-spider-node:hover,
+  .un-spider-node.is-active,
+  .un-spider-node:focus-visible {
+    transform: scale(1.02) translateZ(0);
+  }
+
+  .un-node-reveal {
+    padding: 38px 34px;
+  }
+
+  .un-node-title {
+    font-size: 1rem;
+  }
+
+  .un-node-desc {
+    font-size: 0.69rem;
+    line-height: 1.38;
+    max-width: 26ch;
+  }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  .un-spider-node,
+  .un-node-fill,
+  .un-node-default,
+  .un-node-reveal,
+  .un-spider-line {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+/* ============================================================
    Footer
    ============================================================ */
 .site-footer {

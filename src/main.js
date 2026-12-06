@@ -376,6 +376,145 @@ class DesertificationApp {
         </article>
       `).join('');
     }
+
+    this.renderSpiderDiagram();
+  }
+
+  renderSpiderDiagram() {
+    const container = document.getElementById('un-spider-diagram');
+    if (!container) return;
+
+    const initiatives = UN_SECTION_CONTENT.initiatives;
+    const nodesConfig = [
+      { pos: 'left', item: initiatives[0] },
+      { pos: 'center', item: initiatives[2] },
+      { pos: 'right', item: initiatives[1] }
+    ];
+
+    container.innerHTML = `
+      <div class="un-spider-stage" id="un-spider-stage">
+        <svg class="un-spider-lines" id="un-spider-lines" aria-hidden="true">
+          ${nodesConfig.map((n) => `<line class="un-spider-line" data-line-pos="${n.pos}" />`).join('')}
+        </svg>
+
+        <div class="un-spider-hub" id="un-spider-hub">
+          <img
+            src="${UN_SECTION_CONTENT.unLogo}"
+            alt="${UN_SECTION_CONTENT.unLogoAlt}"
+            class="un-spider-hub-logo"
+          />
+        </div>
+
+        ${nodesConfig.map(({ pos, item }) => `
+          <button
+            type="button"
+            class="un-spider-node un-spider-node--${pos}"
+            data-node-pos="${pos}"
+            aria-expanded="false"
+            aria-label="${item.title}"
+          >
+            <span class="un-node-fill" aria-hidden="true"></span>
+            <span class="un-node-default">
+              <span class="un-node-title">${item.title}</span>
+            </span>
+            <span class="un-node-reveal" aria-hidden="true">
+              <span class="un-node-desc">${item.description}</span>
+            </span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+
+    const stage = document.getElementById('un-spider-stage');
+    const hub = document.getElementById('un-spider-hub');
+    const nodes = Array.from(stage.querySelectorAll('.un-spider-node'));
+    const lines = Array.from(stage.querySelectorAll('.un-spider-line'));
+
+    const updateLines = () => {
+      const stageRect = stage.getBoundingClientRect();
+      const hubRect = hub.getBoundingClientRect();
+      const hubX = hubRect.left - stageRect.left + hubRect.width / 2;
+      const hubY = hubRect.top - stageRect.top + hubRect.height / 2;
+
+      nodes.forEach((node) => {
+        const pos = node.dataset.nodePos;
+        const line = lines.find((l) => l.dataset.linePos === pos);
+        if (!line) return;
+
+        const rect = node.getBoundingClientRect();
+        const nodeX = rect.left - stageRect.left + rect.width / 2;
+        const nodeY = rect.top - stageRect.top + rect.height / 2;
+
+        line.setAttribute('x1', hubX.toFixed(1));
+        line.setAttribute('y1', hubY.toFixed(1));
+        line.setAttribute('x2', nodeX.toFixed(1));
+        line.setAttribute('y2', nodeY.toFixed(1));
+      });
+    };
+
+    const syncHighlights = () => {
+      nodes.forEach((node) => {
+        const pos = node.dataset.nodePos;
+        const line = lines.find((l) => l.dataset.linePos === pos);
+        const active = node.classList.contains('is-active') || node.matches(':hover') || node.matches(':focus-visible');
+        if (line) {
+          line.classList.toggle('is-highlighted', active);
+        }
+      });
+    };
+
+    const setActiveNode = (targetNode) => {
+      nodes.forEach((node) => {
+        const shouldActivate = node === targetNode;
+        node.classList.toggle('is-active', shouldActivate);
+        node.setAttribute('aria-expanded', shouldActivate ? 'true' : 'false');
+        const reveal = node.querySelector('.un-node-reveal');
+        if (reveal) {
+          reveal.setAttribute('aria-hidden', shouldActivate ? 'false' : 'true');
+        }
+      });
+      syncHighlights();
+    };
+
+    nodes.forEach((node) => {
+      node.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isAlreadyActive = node.classList.contains('is-active');
+        setActiveNode(isAlreadyActive ? null : node);
+      });
+
+      node.addEventListener('mouseenter', syncHighlights);
+      node.addEventListener('mouseleave', syncHighlights);
+      node.addEventListener('focus', syncHighlights);
+      node.addEventListener('blur', syncHighlights);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!stage.contains(e.target)) {
+        setActiveNode(null);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        setActiveNode(null);
+      }
+    });
+
+    const scheduleLineUpdate = () => {
+      requestAnimationFrame(updateLines);
+      clearTimeout(this._lineUpdateTimer);
+      this._lineUpdateTimer = setTimeout(updateLines, 120);
+    };
+
+    updateLines();
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(scheduleLineUpdate);
+      ro.observe(stage);
+      ro.observe(hub);
+      nodes.forEach((n) => ro.observe(n));
+    }
+    window.addEventListener('resize', scheduleLineUpdate);
   }
 
   /* ============================================================
@@ -549,6 +688,20 @@ class DesertificationApp {
         once: true
       }
     });
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.from('#un-spider-stage', {
+        y: 36,
+        opacity: 0,
+        duration: 0.85,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: '#un-spider-diagram',
+          start: 'top 85%',
+          once: true
+        }
+      });
+    }
   }
 }
 

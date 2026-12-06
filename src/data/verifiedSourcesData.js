@@ -229,6 +229,8 @@ export const UN_SECTION_CONTENT = {
     'Through the United Nations Convention to Combat Desertification (UNCCD) and the 2030 Agenda for Sustainable Development, the UN is coordinating science, policy, and global action to avoid, reduce, and reverse land degradation.',
   image: `${import.meta.env.BASE_URL}images/un-restoration.jpg`,
   imageAlt: 'Curved earthen water-harvesting bunds with young acacia trees and sage-green restoration across sandy terracotta soil',
+  unLogo: `${import.meta.env.BASE_URL}images/un-logo.svg`,
+  unLogoAlt: 'Official United Nations emblem',
   pillars: [
     {
       tag: 'UNCCD MANDATE',
