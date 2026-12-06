@@ -593,22 +593,27 @@ class DesertificationApp {
         0
       );
 
-    // 2. Next Section Text Gradually Moves Into View on Scroll
-    gsap.fromTo(
-      '#stats-intro',
-      { y: 64, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '#statistics',
-          start: 'top 95%',
-          end: 'top 48%',
-          scrub: 0.6
+    // 2. Section Title Headers Gradually Move Into View on Scroll
+    const animateHeaderOnScroll = (target, trigger) => {
+      gsap.fromTo(
+        target,
+        { y: 64, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger,
+            start: 'top 95%',
+            end: 'top 48%',
+            scrub: 0.6
+          }
         }
-      }
-    );
+      );
+    };
+
+    animateHeaderOnScroll('#stats-intro', '#statistics');
+    animateHeaderOnScroll('.regional-header', '#regional-panel');
 
     // 3. Statistic Items Reveal & Number Count-Up Animations
     gsap.from('.stat-editorial-item', {
@@ -688,7 +693,9 @@ class DesertificationApp {
       });
     }
 
-    // 5. Four 3D Causes Cards Reveal
+    // 5. Causes Section Header & Four 3D Causes Cards Reveal
+    animateHeaderOnScroll('.section-header-split', '#causes');
+
     gsap.from('.cause-card-perspective', {
       y: 44,
       opacity: 0,
