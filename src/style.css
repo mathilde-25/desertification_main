@@ -193,20 +193,11 @@ body {
   width: auto;
   display: block;
   object-fit: contain;
-  margin-left: 2px;
   transition: transform 0.25s ease;
 }
 
 .nav-brand:hover .nav-brand-logo {
   transform: scale(1.06);
-}
-
-.nav-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--sand);
-  box-shadow: 0 0 0 4px rgba(214, 154, 85, 0.25);
 }
 
 .nav-links {
@@ -1530,32 +1521,37 @@ body {
   outline-offset: 5px;
 }
 
-/* Stage 1: Vertical Bottom-to-Top Blue Fill */
+/* Circular Clipping Container (keeps fill & reveal strictly inside circle) */
+.un-node-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  clip-path: circle(50% at 50% 50%);
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Vertical Bottom-to-Top Brown Fill (covers title & reference) */
 .un-node-fill {
   position: absolute;
   inset: 0;
-  background:var(--terracotta);
+  background: var(--terracotta);
   transform: translateY(102%);
   z-index: 1;
   pointer-events: none;
-  transition: transform 0.50s cubic-bezier(0.4, 0, 0.2, 1) 0.14s;
   will-change: transform;
 }
 
 /* Default Title Layer */
 .un-node-default {
   position: relative;
-  z-index: 2;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
   pointer-events: none;
-  opacity: 1;
-  transform: translateY(0);
-  transition:
-    opacity 0.28s ease 0.32s,
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.32s;
 }
 
 .un-node-title {
@@ -1567,21 +1563,18 @@ body {
   max-width: 17ch;
 }
 
-/* Stage 2: Revealed Description Layer */
+/* Revealed Description Layer (centered over the brown fill) */
 .un-node-reveal {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 26px 24px 46px;
+  padding: 26px 24px;
   pointer-events: none;
   opacity: 0;
-  transform: translateY(26px);
-  transition:
-    opacity 0.22s ease 0s,
-    transform 0.26s cubic-bezier(0.4, 0, 0.2, 1) 0s;
+  transform: translateY(28px);
   will-change: opacity, transform;
 }
 
@@ -1599,7 +1592,7 @@ body {
   bottom: 14px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 4;
+  z-index: 2;
   white-space: nowrap;
   font-size: 0.60rem;
   padding: 3px 9px;
@@ -1614,39 +1607,6 @@ body {
       0 8px 22px rgba(56, 41, 31, 0.14);
     transform: translate(-50%, -50%) scale(1.30) translateZ(0);
   }
-
-  .un-spider-node:hover .un-node-fill {
-    transform: translateY(0%);
-    transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0s;
-  }
-
-  .un-spider-node:hover .un-node-default {
-    opacity: 0;
-    transform: translateY(-12px);
-    transition:
-      opacity 0.22s ease 0.08s,
-      transform 0.30s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
-  }
-
-  .un-spider-node:hover .un-node-reveal {
-    opacity: 1;
-    transform: translateY(0);
-    transition:
-      opacity 0.38s ease 0.28s,
-      transform 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.28s;
-  }
-
-  .un-spider-node:hover .un-node-source {
-    background: rgba(255, 255, 255, 0.18);
-    color: #FFFFFF;
-    border-color: rgba(255, 255, 255, 0.45);
-  }
-
-  .un-spider-node:hover .un-node-source:hover {
-    background: #FFFFFF;
-    color: #009EDB;
-    border-color: #FFFFFF;
-  }
 }
 
 .un-spider-node.is-active,
@@ -1656,44 +1616,6 @@ body {
     0 26px 56px rgba(56, 41, 31, 0.16),
     0 8px 22px rgba(56, 41, 31, 0.14);
   transform: translate(-50%, -50%) scale(1.30) translateZ(0);
-}
-
-.un-spider-node.is-active .un-node-fill,
-.un-spider-node:focus-visible .un-node-fill {
-  transform: translateY(0%);
-  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0s;
-}
-
-.un-spider-node.is-active .un-node-default,
-.un-spider-node:focus-visible .un-node-default {
-  opacity: 0;
-  transform: translateY(-12px);
-  transition:
-    opacity 0.22s ease 0.08s,
-    transform 0.30s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
-}
-
-.un-spider-node.is-active .un-node-reveal,
-.un-spider-node:focus-visible .un-node-reveal {
-  opacity: 1;
-  transform: translateY(0);
-  transition:
-    opacity 0.38s ease 0.28s,
-    transform 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.28s;
-}
-
-.un-spider-node.is-active .un-node-source,
-.un-spider-node:focus-visible .un-node-source {
-  background: rgba(255, 255, 255, 0.18);
-  color: #FFFFFF;
-  border-color: rgba(255, 255, 255, 0.45);
-}
-
-.un-spider-node.is-active .un-node-source:hover,
-.un-spider-node:focus-visible .un-node-source:hover {
-  background: #FFFFFF;
-  color: #009EDB;
-  border-color: #FFFFFF;
 }
 
 /* Tablet Adjustments */
@@ -1709,7 +1631,7 @@ body {
   }
 
   .un-node-reveal {
-    padding: 22px 20px 42px;
+    padding: 22px 20px;
   }
 
   .un-node-desc {
@@ -1767,7 +1689,7 @@ body {
   }
 
   .un-node-reveal {
-    padding: 28px 26px 48px;
+    padding: 28px 26px;
   }
 
   .un-node-title {

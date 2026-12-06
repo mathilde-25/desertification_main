@@ -1,3 +1,4 @@
+import anime from 'animejs';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DesertificationEarth } from './components/DesertificationEarth.js';
@@ -393,12 +394,8 @@ class DesertificationApp {
             aria-expanded="false"
             aria-label="${item.title}"
           >
-            <span class="un-node-fill" aria-hidden="true"></span>
             <span class="un-node-default">
               <span class="un-node-title">${item.title}</span>
-            </span>
-            <span class="un-node-reveal" aria-hidden="true">
-              <span class="un-node-desc">${item.description}</span>
             </span>
             <a
               href="${item.source.url}"
@@ -408,6 +405,12 @@ class DesertificationApp {
             >
               ${item.source.shortLabel} ↗
             </a>
+            <span class="un-node-clip">
+              <span class="un-node-fill" aria-hidden="true"></span>
+              <span class="un-node-reveal" aria-hidden="true">
+                <span class="un-node-desc">${item.description}</span>
+              </span>
+            </span>
           </div>
         `).join('')}
       </div>
@@ -440,6 +443,50 @@ class DesertificationApp {
       });
     };
 
+    const animateNode = (node, shouldOpen) => {
+      if (node._isOpen === shouldOpen) return;
+      node._isOpen = shouldOpen;
+
+      const fillEl = node.querySelector('.un-node-fill');
+      const revealEl = node.querySelector('.un-node-reveal');
+      if (!fillEl || !revealEl) return;
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      anime.remove([fillEl, revealEl]);
+
+      if (shouldOpen) {
+        anime({
+          targets: fillEl,
+          translateY: '0%',
+          duration: reduced ? 1 : 1050,
+          easing: 'cubicBezier(0.16, 1, 0.3, 1)'
+        });
+        anime({
+          targets: revealEl,
+          opacity: 1,
+          translateY: 0,
+          duration: reduced ? 1 : 750,
+          delay: reduced ? 0 : 420,
+          easing: 'cubicBezier(0.16, 1, 0.3, 1)'
+        });
+      } else {
+        anime({
+          targets: revealEl,
+          opacity: 0,
+          translateY: 28,
+          duration: reduced ? 1 : 360,
+          easing: 'easeOutQuad'
+        });
+        anime({
+          targets: fillEl,
+          translateY: '102%',
+          duration: reduced ? 1 : 950,
+          delay: reduced ? 0 : 80,
+          easing: 'cubicBezier(0.16, 1, 0.3, 1)'
+        });
+      }
+    };
+
     const syncHighlights = () => {
       nodes.forEach((node) => {
         const pos = node.dataset.nodePos;
@@ -448,6 +495,7 @@ class DesertificationApp {
         if (line) {
           line.classList.toggle('is-highlighted', active);
         }
+        animateNode(node, active);
       });
     };
 
