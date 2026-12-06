@@ -1445,7 +1445,6 @@ body {
 }
 
 .un-spider-line.is-highlighted {
-  stroke: #009EDB;
   stroke-width: 2.25;
 }
 
@@ -1610,9 +1609,8 @@ body {
 @media (hover: hover) and (pointer: fine) {
   .un-spider-node:hover {
     z-index: 10;
-    border-color: #009EDB;
     box-shadow:
-      0 26px 56px rgba(0, 158, 219, 0.28),
+      0 26px 56px rgba(56, 41, 31, 0.16),
       0 8px 22px rgba(56, 41, 31, 0.14);
     transform: translate(-50%, -50%) scale(1.30) translateZ(0);
   }
@@ -1654,9 +1652,8 @@ body {
 .un-spider-node.is-active,
 .un-spider-node:focus-visible {
   z-index: 10;
-  border-color: #009EDB;
   box-shadow:
-    0 26px 56px rgba(0, 158, 219, 0.28),
+    0 26px 56px rgba(56, 41, 31, 0.16),
     0 8px 22px rgba(56, 41, 31, 0.14);
   transform: translate(-50%, -50%) scale(1.30) translateZ(0);
 }
