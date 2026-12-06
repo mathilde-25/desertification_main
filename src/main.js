@@ -323,41 +323,25 @@ class DesertificationApp {
      Section 4: United Nations Section
      ============================================================ */
   renderUnitedNationsSection() {
-    const heroGrid = document.getElementById('un-content');
+    const introEl = document.getElementById('un-content');
+    const pillarsGrid = document.getElementById('un-pillars-grid');
     const initiativesGrid = document.getElementById('un-initiatives-grid');
 
-    if (heroGrid) {
-      heroGrid.innerHTML = `
-        <div>
-          <span class="section-eyebrow">03 // ${UN_SECTION_CONTENT.eyebrow}</span>
-          <p class="section-lead">${UN_SECTION_CONTENT.lead}</p>
-
-          <div class="un-pillars-list">
-            ${UN_SECTION_CONTENT.pillars.map((pillar) => `
-              <div class="un-pillar-card">
-                <span class="un-pillar-tag">${pillar.tag}</span>
-                <h3 class="un-pillar-title">${pillar.title}</h3>
-                <p class="un-pillar-body">${pillar.body}</p>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-
-        <figure class="un-media-frame">
-          <img
-            src="${UN_SECTION_CONTENT.image}"
-            alt="${UN_SECTION_CONTENT.imageAlt}"
-            class="un-media-img"
-            loading="lazy"
-          />
-          <figcaption class="un-media-caption">
-            <span class="un-media-kicker">UNCCD INTEGRATED ACTION</span>
-            <p>
-              Combating desertification requires long-term strategies focused on improving already degraded land, ongoing rehabilitation and conservation, and managing sustainable land and water resources.
-            </p>
-          </figcaption>
-        </figure>
+    if (introEl) {
+      introEl.innerHTML = `
+        <span class="section-eyebrow">03 // ${UN_SECTION_CONTENT.eyebrow}</span>
+        <p class="section-lead">${UN_SECTION_CONTENT.lead}</p>
       `;
+    }
+
+    if (pillarsGrid) {
+      pillarsGrid.innerHTML = UN_SECTION_CONTENT.pillars.map((pillar) => `
+        <div class="un-pillar-card">
+          <span class="un-pillar-tag">${pillar.tag}</span>
+          <h3 class="un-pillar-title">${pillar.title}</h3>
+          <p class="un-pillar-body">${pillar.body}</p>
+        </div>
+      `).join('');
     }
 
     if (initiativesGrid) {
@@ -406,8 +390,9 @@ class DesertificationApp {
         </div>
 
         ${nodesConfig.map(({ pos, item }) => `
-          <button
-            type="button"
+          <div
+            role="button"
+            tabindex="0"
             class="un-spider-node un-spider-node--${pos}"
             data-node-pos="${pos}"
             aria-expanded="false"
@@ -420,7 +405,15 @@ class DesertificationApp {
             <span class="un-node-reveal" aria-hidden="true">
               <span class="un-node-desc">${item.description}</span>
             </span>
-          </button>
+            <a
+              href="${item.source.url}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="source-link un-node-source"
+            >
+              ${item.source.shortLabel} ↗
+            </a>
+          </div>
         `).join('')}
       </div>
     `;
@@ -477,10 +470,26 @@ class DesertificationApp {
     };
 
     nodes.forEach((node) => {
+      const sourceBtn = node.querySelector('.un-node-source');
+      if (sourceBtn) {
+        sourceBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+        });
+      }
+
       node.addEventListener('click', (e) => {
         e.stopPropagation();
         const isAlreadyActive = node.classList.contains('is-active');
         setActiveNode(isAlreadyActive ? null : node);
+      });
+
+      node.addEventListener('keydown', (e) => {
+        if (e.target !== node) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          const isAlreadyActive = node.classList.contains('is-active');
+          setActiveNode(isAlreadyActive ? null : node);
+        }
       });
 
       node.addEventListener('mouseenter', syncHighlights);
