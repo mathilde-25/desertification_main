@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap');
 
 :root {
   /* Required Desertification Palette */
@@ -15,6 +15,7 @@
 
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-display: 'Space Grotesk', sans-serif;
+  --font-section-title: 'DM Sans', sans-serif;
   --font-mono: 'Space Mono', monospace;
 }
 
@@ -142,6 +143,13 @@ body {
   letter-spacing: -0.03em;
   color: var(--dark-brown);
   margin-bottom: 1.1rem;
+}
+
+.stats-intro .section-heading,
+.causes-section .section-heading,
+.regional-title,
+.un-title-line {
+  font-family: var(--font-section-title);
 }
 
 .section-lead {
