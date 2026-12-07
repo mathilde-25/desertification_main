@@ -338,17 +338,12 @@ body {
 
 .hero-kicker {
   display: inline-block;
-  font-family: var(--font-mono);
+  font-family: var(--font-section-title);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--cream);
-  background: rgba(56, 41, 31, 0.55);
-  border: 1px solid rgba(232, 217, 185, 0.35);
-  backdrop-filter: blur(8px);
-  padding: 6px 14px;
-  border-radius: 9999px;
+  color: var(--dark-brown);
   margin-bottom: 3.25rem;
 }
 
