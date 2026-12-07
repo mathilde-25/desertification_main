@@ -358,7 +358,7 @@ body {
   text-shadow: 0 12px 42px rgba(56, 41, 31, 0.48);
   transform-origin: left top;
   will-change: transform;
-  margin-top: 5px;
+  margin-top: -5px;
 }
 
 .hero-title-impact {
