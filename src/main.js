@@ -28,7 +28,7 @@ class DesertificationApp {
   }
 
   initBackToTopLinks() {
-    document.querySelectorAll('.nav-brand, .footer-logo-link').forEach((link) => {
+    document.querySelectorAll('.nav-brand').forEach((link) => {
       link.addEventListener('click', (e) => {
         e.preventDefault();
         window.scrollTo({ top: 0, behavior: 'smooth' });

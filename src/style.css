@@ -185,7 +185,6 @@ body {
 .nav-brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
   text-decoration: none;
   font-family: var(--font-display);
   font-style: italic;
@@ -196,18 +195,6 @@ body {
   cursor: pointer;
 }
 
-.nav-brand-logo {
-  height: 28px;
-  width: auto;
-  display: block;
-  object-fit: contain;
-  transition: transform 0.25s ease;
-}
-
-.nav-brand:hover .nav-brand-logo {
-  transform: scale(1.06);
-}
-
 .nav-links {
   display: flex;
   align-items: center;
@@ -216,7 +203,7 @@ body {
 
 .nav-links a {
   text-decoration: none;
-  font-family: var(--font-mono);
+  font-family: var(--font-section-title);
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1748,35 +1735,10 @@ body {
   gap: 20px;
 }
 
-.footer-logo-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform 0.25s ease, opacity 0.25s ease;
-}
-
-.footer-logo-link:hover {
-  transform: scale(1.05);
-}
-
-.footer-logo {
-  height: 72px;
-  width: auto;
-  display: block;
-  object-fit: contain;
-}
-
 @media (max-width: 768px) {
   .footer-right {
     width: 100%;
     align-items: flex-start;
-  }
-  .footer-logo-link {
-    align-self: flex-end;
-  }
-  .footer-logo {
-    height: 60px;
   }
 }
 
