@@ -271,29 +271,23 @@ class DesertificationApp {
         const startX = titleRect.left + x;
         const startY = titleRect.top + y;
 
-        // Radial explosion vector + upward evaporation drift
-        const burstAngle = Math.random() * Math.PI * 2;
-        const burstDist = 35 + Math.random() * 190;
-        const burstX = startX + Math.cos(burstAngle) * burstDist + (Math.random() * 45);
-        const burstY = startY + Math.sin(burstAngle) * burstDist - (15 + Math.random() * 45);
-
-        // Secondary evaporate rise & disperse
-        const evapX = burstX + (Math.random() - 0.25) * 140;
-        const evapY = burstY - (55 + Math.random() * 165);
+        const erosionX = startX + (Math.random() - 0.5) * 32;
+        const erosionY = startY + 10 + Math.random() * 30;
+        const driftX = erosionX + (Math.random() - 0.5) * 36;
+        const driftY = erosionY + 15 + Math.random() * 45;
 
         particles.push({
           letterIdx,
           x: startX,
           y: startY,
-          burstX,
-          burstY,
-          evapX,
-          evapY,
+          erosionX,
+          erosionY,
+          driftX,
+          driftY,
           r: 1.6 + Math.random() * 2.5,
           t: 0,
-          alpha: 0,
           targetAlpha: 0.92 + Math.random() * 0.08,
-          burstDelay: letterIdx * 110 + Math.random() * 150,
+          erosionDelay: letterIdx * 110 + Math.random() * 150,
           totalDuration: 2400 + Math.random() * 900
         });
       }
@@ -354,8 +348,7 @@ class DesertificationApp {
     const ctx = canvas.getContext('2d');
     ctx.scale(dpr, dpr);
 
-    const easeOutExpo = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
-    const easeOutQuad = (t) => 1 - (1 - t) * (1 - t);
+    const smoothStep = (t) => t * t * (3 - 2 * t);
 
     const drawParticles = () => {
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
@@ -368,19 +361,17 @@ class DesertificationApp {
         let pr;
         let pAlpha;
 
-        if (p.t < 0.28) {
-          // Stage 1: Explosive radial burst outward
-          const k = easeOutExpo(p.t / 0.28);
-          px = p.x + (p.burstX - p.x) * k;
-          py = p.y + (p.burstY - p.y) * k;
-          pr = p.r * (0.9 + 0.3 * k);
-          pAlpha = p.targetAlpha;
+        if (p.t < 0.22) {
+          const k = smoothStep(p.t / 0.22);
+          px = p.x + (p.erosionX - p.x) * k;
+          py = p.y + (p.erosionY - p.y) * k;
+          pr = p.r * (1 - 0.08 * k);
+          pAlpha = p.targetAlpha * smoothStep(Math.min(1, p.t / 0.12));
         } else {
-          // Stage 2: Slower evaporation rise, drift, and fade out
-          const k = easeOutQuad((p.t - 0.28) / 0.72);
-          px = p.burstX + (p.evapX - p.burstX) * k;
-          py = p.burstY + (p.evapY - p.burstY) * k;
-          pr = p.r * (1.2 - 0.95 * k);
+          const k = smoothStep((p.t - 0.22) / 0.78);
+          px = p.erosionX + (p.driftX - p.erosionX) * k;
+          py = p.erosionY + (p.driftY - p.erosionY) * k;
+          pr = p.r * (0.92 - 0.58 * k);
           pAlpha = p.targetAlpha * (1 - k);
         }
 
@@ -406,7 +397,7 @@ class DesertificationApp {
       }
     });
 
-    // 1. Choreographed letter shatter & disappear right as each letter's particle burst fires
+    // 1. Fade each letter as its erosion particles begin to drift away
     tl.add({
       targets: letters,
       opacity: [1, 0],
@@ -416,11 +407,11 @@ class DesertificationApp {
       easing: 'easeInQuad'
     }, 0);
 
-    // 2. Choreographed particle bursts & slow evaporation driven by anime.js
+    // 2. Ease the particles through a gradual erosion and fade
     tl.add({
       targets: particles,
       t: 1,
-      delay: (p) => p.burstDelay,
+      delay: (p) => p.erosionDelay,
       duration: (p) => p.totalDuration,
       easing: 'linear',
       update: drawParticles
