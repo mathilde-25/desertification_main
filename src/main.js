@@ -957,6 +957,160 @@ class DesertificationApp {
       nodes.forEach((n) => ro.observe(n));
     }
     window.addEventListener('resize', scheduleLineUpdate);
+
+    // Soft, slow random floating & bumping animation for the three circles
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && nodes.length) {
+      const bodies = nodes.map((node, idx) => {
+        const angle = (idx * 2.1) + Math.random() * Math.PI * 2;
+        const speed = 13 + Math.random() * 7;
+        return {
+          node,
+          ox: 0,
+          oy: 0,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          wanderAngle: angle
+        };
+      });
+
+      let lastTime = performance.now();
+      let stageInView = true;
+
+      if (typeof IntersectionObserver !== 'undefined') {
+        const io = new IntersectionObserver(
+          (entries) => {
+            stageInView = entries[0] ? entries[0].isIntersecting : true;
+            if (stageInView) lastTime = performance.now();
+          },
+          { rootMargin: '120px 0px' }
+        );
+        io.observe(stage);
+      }
+
+      const tickFloat = (now) => {
+        requestAnimationFrame(tickFloat);
+        if (!stageInView) return;
+
+        const dt = Math.min(0.04, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        const isMobile = window.innerWidth <= 680;
+        const maxSpeed = isMobile ? 10 : 22;
+        const maxWander = isMobile ? 14 : 38;
+
+        const paused = bodies.map(
+          (b) => b.node.matches(':hover') || b.node.classList.contains('is-active') || b.node.matches(':focus-visible')
+        );
+
+        bodies.forEach((b, i) => {
+          if (paused[i]) {
+            b.vx = 0;
+            b.vy = 0;
+            return;
+          }
+
+          b.wanderAngle += (Math.random() - 0.5) * 1.6 * dt;
+          const ax = Math.cos(b.wanderAngle) * 10 - b.ox * 0.42;
+          const ay = Math.sin(b.wanderAngle) * 10 - b.oy * 0.42;
+
+          b.vx += ax * dt;
+          b.vy += ay * dt;
+
+          const spd = Math.hypot(b.vx, b.vy);
+          if (spd > maxSpeed) {
+            b.vx = (b.vx / spd) * maxSpeed;
+            b.vy = (b.vy / spd) * maxSpeed;
+          }
+
+          b.ox = Math.max(-maxWander, Math.min(maxWander, b.ox + b.vx * dt));
+          b.oy = Math.max(-maxWander, Math.min(maxWander, b.oy + b.vy * dt));
+        });
+
+        // Apply offsets before measuring for soft circle-to-circle bumps
+        bodies.forEach((b) => {
+          b.node.style.setProperty('--float-x', `${b.ox.toFixed(2)}px`);
+          b.node.style.setProperty('--float-y', `${b.oy.toFixed(2)}px`);
+        });
+
+        // Pairwise soft bumping between the 3 circles
+        const stageRect = stage.getBoundingClientRect();
+        const rects = bodies.map((b) => b.node.getBoundingClientRect());
+
+        for (let i = 0; i < bodies.length; i++) {
+          for (let j = i + 1; j < bodies.length; j++) {
+            const rA = rects[i].width / 2;
+            const rB = rects[j].width / 2;
+            const cxA = rects[i].left - stageRect.left + rA;
+            const cyA = rects[i].top - stageRect.top + rA;
+            const cxB = rects[j].left - stageRect.left + rB;
+            const cyB = rects[j].top - stageRect.top + rB;
+
+            const dx = cxB - cxA;
+            const dy = cyB - cyA;
+            const dist = Math.hypot(dx, dy);
+            const minDist = rA + rB + 6;
+
+            if (dist < minDist) {
+              const nx = dist > 0.01 ? dx / dist : 0;
+              const ny = dist > 0.01 ? dy / dist : 1;
+              const overlap = minDist - dist;
+
+              const a = bodies[i];
+              const b = bodies[j];
+              const pA = paused[i];
+              const pB = paused[j];
+
+              if (!pA && !pB) {
+                a.ox -= nx * overlap * 0.5;
+                a.oy -= ny * overlap * 0.5;
+                b.ox += nx * overlap * 0.5;
+                b.oy += ny * overlap * 0.5;
+              } else if (!pA && pB) {
+                a.ox -= nx * overlap;
+                a.oy -= ny * overlap;
+              } else if (pA && !pB) {
+                b.ox += nx * overlap;
+                b.oy += ny * overlap;
+              }
+
+              const rvx = b.vx - a.vx;
+              const rvy = b.vy - a.vy;
+              const velAlongNormal = rvx * nx + rvy * ny;
+
+              if (velAlongNormal < 0) {
+                const restitution = 0.85;
+                const jImpulse = -(1 + restitution) * velAlongNormal;
+                const tx = -ny;
+                const ty = nx;
+                const nudge = (Math.random() - 0.5) * 4;
+
+                if (!pA && !pB) {
+                  a.vx -= jImpulse * 0.5 * nx + tx * nudge;
+                  a.vy -= jImpulse * 0.5 * ny + ty * nudge;
+                  b.vx += jImpulse * 0.5 * nx - tx * nudge;
+                  b.vy += jImpulse * 0.5 * ny - ty * nudge;
+                } else if (!pA && pB) {
+                  a.vx -= jImpulse * nx + tx * nudge;
+                  a.vy -= jImpulse * ny + ty * nudge;
+                } else if (pA && !pB) {
+                  b.vx += jImpulse * nx - tx * nudge;
+                  b.vy += jImpulse * ny - ty * nudge;
+                }
+              }
+
+              a.node.style.setProperty('--float-x', `${a.ox.toFixed(2)}px`);
+              a.node.style.setProperty('--float-y', `${a.oy.toFixed(2)}px`);
+              b.node.style.setProperty('--float-x', `${b.ox.toFixed(2)}px`);
+              b.node.style.setProperty('--float-y', `${b.oy.toFixed(2)}px`);
+            }
+          }
+        }
+
+        updateLines();
+      };
+
+      requestAnimationFrame(tickFloat);
+    }
   }
 
   /* ============================================================
