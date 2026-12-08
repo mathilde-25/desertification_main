@@ -257,6 +257,8 @@ export const UN_SECTION_CONTENT = {
       title: '“Restoring Land, Restoring Hope” in Mongolia',
       description:
         'UNCCD COP17 convenes nations in Mongolia—where 77% of land is already degraded—to forge global solutions to the combined impacts of land degradation, desertification, and drought.',
+      image: `${import.meta.env.BASE_URL}images/un-restoring-hope.jpg`,
+      imageAlt: 'Wild horses grazing across arid steppe hills in Mongolia',
       source: SOURCES.weforum
     },
     {
@@ -264,6 +266,8 @@ export const UN_SECTION_CONTENT = {
       title: 'Land Degradation Neutrality Strategic Intelligence Map',
       description:
         'A joint World Economic Forum and UNCCD tool guiding businesses to evaluate ecosystem risks, align supply chains with restoration goals, and accelerate biodiversity protection.',
+      image: `${import.meta.env.BASE_URL}images/un-land-degradation.jpg`,
+      imageAlt: 'Aerial view of rows of newly planted trees restoring dryland terrain',
       source: SOURCES.weforum
     },
     {
@@ -271,6 +275,8 @@ export const UN_SECTION_CONTENT = {
       title: 'The Great Green Wall & Aral Sea Regreening',
       description:
         'Initiatives highlighted in UNCCD and WEF reporting include the African Union’s Great Green Wall across 22 countries—aiming to restore 100 million hectares, store 250+ million tonnes of carbon, and create 10 million jobs by 2030—and Uzbekistan’s planting of trees across 1 million hectares along the Aral desert.',
+      image: `${import.meta.env.BASE_URL}images/un-great-green-wall.jpg`,
+      imageAlt: 'Volunteers planting saplings along dryland furrows in regreening effort',
       source: SOURCES.weforum
     }
   ]

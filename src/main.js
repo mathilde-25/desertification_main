@@ -745,6 +745,18 @@ class DesertificationApp {
             </span>
           </div>
         `).join('')}
+
+        <div class="un-spider-preview" id="un-spider-preview">
+          ${nodesConfig.map(({ pos, item }) => `
+            <img
+              src="${item.image}"
+              alt="${item.imageAlt}"
+              class="un-spider-preview-img"
+              data-preview-pos="${pos}"
+              loading="lazy"
+            />
+          `).join('')}
+        </div>
       </div>
     `;
 
@@ -753,6 +765,8 @@ class DesertificationApp {
     const nodes = Array.from(stage.querySelectorAll('.un-spider-node'));
     const lines = Array.from(stage.querySelectorAll('.un-spider-line'));
     const activeLines = Array.from(stage.querySelectorAll('.un-spider-line-active'));
+    const previewWrap = document.getElementById('un-spider-preview');
+    const previewImgs = Array.from(stage.querySelectorAll('.un-spider-preview-img'));
 
     const updateLines = () => {
       const stageRect = stage.getBoundingClientRect();
@@ -878,14 +892,23 @@ class DesertificationApp {
     };
 
     const syncHighlights = () => {
+      let activePos = null;
       nodes.forEach((node) => {
         const pos = node.dataset.nodePos;
         const line = lines.find((l) => l.dataset.linePos === pos);
         const active = node.classList.contains('is-active') || node.matches(':hover') || node.matches(':focus-visible');
+        if (active) activePos = pos;
         if (line) {
           line.classList.toggle('is-highlighted', active);
         }
         animateNode(node, active);
+      });
+
+      if (previewWrap) {
+        previewWrap.classList.toggle('has-active', Boolean(activePos));
+      }
+      previewImgs.forEach((img) => {
+        img.classList.toggle('is-visible', img.dataset.previewPos === activePos);
       });
     };
 
