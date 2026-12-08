@@ -258,7 +258,7 @@ class DesertificationApp {
       if (imageData[i] > 60) opaqueCount += 1;
     }
 
-    const targetParticles = 1800;
+    const targetParticles = 2000;
     const step = Math.max(2, Math.round(Math.sqrt(opaqueCount / targetParticles)));
 
     const particles = [];
@@ -274,7 +274,7 @@ class DesertificationApp {
         const erosionX = startX + (Math.random() - 0.5) * 32;
         const erosionY = startY + 10 + Math.random() * 30;
         const driftX = erosionX + (Math.random() - 0.5) * 36;
-        const driftY = erosionY + 15 + Math.random() * 45;
+        const driftY = erosionY + 70 + Math.random() * 90;
 
         particles.push({
           letterIdx,
@@ -361,16 +361,17 @@ class DesertificationApp {
         let pr;
         let pAlpha;
 
+        const fallProgress = smoothStep(p.t);
+        py = p.y + (p.driftY - p.y) * fallProgress;
+
         if (p.t < 0.22) {
           const k = smoothStep(p.t / 0.22);
           px = p.x + (p.erosionX - p.x) * k;
-          py = p.y + (p.erosionY - p.y) * k;
           pr = p.r * (1 - 0.08 * k);
           pAlpha = p.targetAlpha * smoothStep(Math.min(1, p.t / 0.12));
         } else {
           const k = smoothStep((p.t - 0.22) / 0.78);
           px = p.erosionX + (p.driftX - p.erosionX) * k;
-          py = p.erosionY + (p.driftY - p.erosionY) * k;
           pr = p.r * (0.92 - 0.58 * k);
           pAlpha = p.targetAlpha * (1 - k);
         }
