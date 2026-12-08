@@ -827,8 +827,9 @@ class DesertificationApp {
 
         const imageLine = imageLines.find((l) => l.dataset.imageLinePos === pos);
         const previewImg = previewImgs.find((img) => img.dataset.previewPos === pos);
-        if (imageLine && previewImg) {
-          const imageRect = previewImg.getBoundingClientRect();
+        const imageTarget = isPhoneLayout ? previewImg : previewWrap;
+        if (imageLine && imageTarget) {
+          const imageRect = imageTarget.getBoundingClientRect();
           const imageLeft = imageRect.left - stageRect.left;
           const imageRight = imageRect.right - stageRect.left;
           const imageTop = imageRect.top - stageRect.top;
