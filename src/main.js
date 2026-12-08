@@ -719,7 +719,10 @@ class DesertificationApp {
     container.innerHTML = `
       <div class="un-spider-stage" id="un-spider-stage">
         <svg class="un-spider-lines" id="un-spider-lines" aria-hidden="true">
-          ${nodesConfig.map((n) => `<line class="un-spider-line" data-line-pos="${n.pos}" />`).join('')}
+          ${nodesConfig.map((n) => `
+            <line class="un-spider-line" data-line-pos="${n.pos}" />
+            <line class="un-spider-line-active" data-line-active-pos="${n.pos}" />
+          `).join('')}
         </svg>
 
         <div class="un-spider-hub" id="un-spider-hub">
@@ -728,6 +731,14 @@ class DesertificationApp {
             alt="${UN_SECTION_CONTENT.unLogoAlt}"
             class="un-spider-hub-logo"
           />
+          <a
+            href="${initiatives[0].source.url}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="source-link un-hub-source"
+          >
+            ${initiatives[0].source.shortLabel} ↗
+          </a>
         </div>
 
         ${nodesConfig.map(({ pos, item }) => `
@@ -742,14 +753,6 @@ class DesertificationApp {
             <span class="un-node-default">
               <span class="un-node-title">${item.title}</span>
             </span>
-            <a
-              href="${item.source.url}"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="source-link un-node-source"
-            >
-              ${item.source.shortLabel} ↗
-            </a>
             <span class="un-node-clip">
               <span class="un-node-fill" aria-hidden="true"></span>
               <span class="un-node-reveal" aria-hidden="true">
@@ -765,6 +768,7 @@ class DesertificationApp {
     const hub = document.getElementById('un-spider-hub');
     const nodes = Array.from(stage.querySelectorAll('.un-spider-node'));
     const lines = Array.from(stage.querySelectorAll('.un-spider-line'));
+    const activeLines = Array.from(stage.querySelectorAll('.un-spider-line-active'));
 
     const updateLines = () => {
       const stageRect = stage.getBoundingClientRect();
@@ -775,16 +779,44 @@ class DesertificationApp {
       nodes.forEach((node) => {
         const pos = node.dataset.nodePos;
         const line = lines.find((l) => l.dataset.linePos === pos);
+        const activeLine = activeLines.find((l) => l.dataset.lineActivePos === pos);
         if (!line) return;
 
         const rect = node.getBoundingClientRect();
         const nodeX = rect.left - stageRect.left + rect.width / 2;
         const nodeY = rect.top - stageRect.top + rect.height / 2;
+        const dx = nodeX - hubX;
+        const dy = nodeY - hubY;
+        const centerDistance = Math.hypot(dx, dy);
+        if (centerDistance === 0) return;
 
-        line.setAttribute('x1', hubX.toFixed(1));
-        line.setAttribute('y1', hubY.toFixed(1));
-        line.setAttribute('x2', nodeX.toFixed(1));
-        line.setAttribute('y2', nodeY.toFixed(1));
+        const hubRadius = Math.min(hub.offsetWidth, hub.offsetHeight) / 2;
+        const nodeRadius = Math.min(node.offsetWidth, node.offsetHeight) / 2;
+        const length = Math.max(0, centerDistance - hubRadius - nodeRadius);
+        const lineStartX = hubX + (dx / centerDistance) * hubRadius;
+        const lineStartY = hubY + (dy / centerDistance) * hubRadius;
+        const lineEndX = length > 0
+          ? nodeX - (dx / centerDistance) * nodeRadius
+          : lineStartX;
+        const lineEndY = length > 0
+          ? nodeY - (dy / centerDistance) * nodeRadius
+          : lineStartY;
+
+        [line, activeLine].forEach((el) => {
+          if (!el) return;
+          el.setAttribute('x1', lineStartX.toFixed(1));
+          el.setAttribute('y1', lineStartY.toFixed(1));
+          el.setAttribute('x2', lineEndX.toFixed(1));
+          el.setAttribute('y2', lineEndY.toFixed(1));
+        });
+
+        if (activeLine) {
+          activeLine.dataset.length = length.toFixed(1);
+          activeLine.style.strokeDasharray = `${length.toFixed(1)}`;
+          if (!node._isOpen) {
+            activeLine.style.strokeDashoffset = `${(-length).toFixed(1)}`;
+          }
+        }
       });
     };
 
@@ -792,14 +824,27 @@ class DesertificationApp {
       if (node._isOpen === shouldOpen) return;
       node._isOpen = shouldOpen;
 
+      const pos = node.dataset.nodePos;
+      const activeLine = activeLines.find((l) => l.dataset.lineActivePos === pos);
       const fillEl = node.querySelector('.un-node-fill');
       const revealEl = node.querySelector('.un-node-reveal');
       if (!fillEl || !revealEl) return;
 
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      anime.remove([fillEl, revealEl]);
+      anime.remove([fillEl, revealEl, activeLine].filter(Boolean));
+
+      const lineLen = activeLine ? parseFloat(activeLine.dataset.length || '0') : 0;
 
       if (shouldOpen) {
+        if (activeLine && lineLen > 0) {
+          anime({
+            targets: activeLine,
+            strokeDashoffset: 0,
+            opacity: 1,
+            duration: reduced ? 1 : 900,
+            easing: 'cubicBezier(0.16, 1, 0.3, 1)'
+          });
+        }
         anime({
           targets: fillEl,
           translateY: '0%',
@@ -815,6 +860,15 @@ class DesertificationApp {
           easing: 'cubicBezier(0.16, 1, 0.3, 1)'
         });
       } else {
+        if (activeLine && lineLen > 0) {
+          anime({
+            targets: activeLine,
+            strokeDashoffset: -lineLen,
+            opacity: 0,
+            duration: reduced ? 1 : 650,
+            easing: 'cubicBezier(0.16, 1, 0.3, 1)'
+          });
+        }
         anime({
           targets: revealEl,
           opacity: 0,

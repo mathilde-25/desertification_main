@@ -1420,11 +1420,10 @@ body {
 
 .un-spider-stage {
   --hub-size: clamp(248px, 26vw, 306px);
-  --node-size: clamp(190px, 19.5vw, 226px);
+  --node-size: clamp(182px, 17.5vw, 214px);
   position: relative;
   width: 100%;
-  max-width: 1020px;
-  height: clamp(540px, 54vw, 640px);
+  height: clamp(620px, 56vw, 720px);
   margin: 0 auto;
 }
 
@@ -1449,11 +1448,18 @@ body {
   stroke-width: 2.25;
 }
 
+.un-spider-line-active {
+  stroke: #EADBB9;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
 /* Central United Nations Hub Circle */
 .un-spider-hub {
   position: absolute;
-  left: 50%;
-  top: 73%;
+  left: calc(var(--hub-size) / 2);
+  top: 50%;
   transform: translate(-50%, -50%);
   width: var(--hub-size);
   height: var(--hub-size);
@@ -1465,24 +1471,41 @@ body {
     0 4px 14px rgba(56, 41, 31, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.55);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 0;
+  gap: 8px;
+  padding: 18px 16px 20px;
   z-index: 2;
 }
 
 .un-spider-hub-logo {
-  width: 72%;
-  height: 72%;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 62%;
+  height: 62%;
   object-fit: contain;
   display: block;
   user-select: none;
   pointer-events: none;
 }
 
+.un-hub-source {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.60rem;
+  padding: 3px 9px;
+}
+
 /* Interactive Satellite Circles */
 .un-spider-node {
   position: absolute;
+  left: 50%;
   transform: translate(-50%, -50%) translateZ(0);
   width: var(--node-size);
   height: var(--node-size);
@@ -1493,7 +1516,7 @@ body {
     0 16px 38px rgba(56, 41, 31, 0.11),
     0 3px 10px rgba(56, 41, 31, 0.06),
     inset 0 1px 0 rgba(255, 255, 255, 0.55);
-  padding: 28px 24px 44px;
+  padding: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1512,18 +1535,15 @@ body {
 }
 
 .un-spider-node--left {
-  left: 17%;
-  top: 40%;
+  top: 16%;
 }
 
 .un-spider-node--center {
-  left: 50%;
-  top: 22%;
+  top: 50%;
 }
 
 .un-spider-node--right {
-  left: 83%;
-  top: 40%;
+  top: 84%;
 }
 
 .un-spider-node:focus-visible {
@@ -1631,13 +1651,14 @@ body {
 /* Tablet Adjustments */
 @media (max-width: 900px) {
   .un-spider-stage {
-    --hub-size: 224px;
-    --node-size: 186px;
-    height: 530px;
+    --hub-size: 214px;
+    --node-size: 174px;
+    height: 600px;
   }
 
   .un-spider-node {
-    padding: 22px 20px 42px;
+    left: 50%;
+    padding: 20px;
   }
 
   .un-node-reveal {
