@@ -757,28 +757,35 @@ class DesertificationApp {
     const updateLines = () => {
       const stageRect = stage.getBoundingClientRect();
       const hubRect = hub.getBoundingClientRect();
-      const hubX = hubRect.left - stageRect.left + hubRect.width / 2;
-      const hubY = hubRect.top - stageRect.top + hubRect.height / 2;
+      const isPhoneLayout = window.matchMedia('(max-width: 680px)').matches;
 
-      nodes.forEach((node) => {
+      nodes.forEach((node, index) => {
         const pos = node.dataset.nodePos;
         const line = lines.find((l) => l.dataset.linePos === pos);
         const activeLine = activeLines.find((l) => l.dataset.lineActivePos === pos);
         if (!line) return;
 
+        const source = isPhoneLayout && index > 0 ? nodes[index - 1] : hub;
+        const sourceRect = source.getBoundingClientRect();
+        const sourceX = sourceRect.left - stageRect.left + sourceRect.width / 2;
+        const sourceY = sourceRect.top - stageRect.top + sourceRect.height / 2;
         const rect = node.getBoundingClientRect();
         const nodeX = rect.left - stageRect.left + rect.width / 2;
         const nodeY = rect.top - stageRect.top + rect.height / 2;
-        const dx = nodeX - hubX;
-        const dy = nodeY - hubY;
+        const dx = nodeX - sourceX;
+        const dy = nodeY - sourceY;
         const centerDistance = Math.hypot(dx, dy);
         if (centerDistance === 0) return;
 
-        const hubRadius = Math.min(hub.offsetWidth, hub.offsetHeight) / 2;
-        const nodeRadius = Math.min(node.offsetWidth, node.offsetHeight) / 2;
-        const length = Math.max(0, centerDistance - hubRadius - nodeRadius);
-        const lineStartX = hubX + (dx / centerDistance) * hubRadius;
-        const lineStartY = hubY + (dy / centerDistance) * hubRadius;
+        const sourceRadius = isPhoneLayout
+          ? Math.min(sourceRect.width, sourceRect.height) / 2
+          : Math.min(hub.offsetWidth, hub.offsetHeight) / 2;
+        const nodeRadius = isPhoneLayout
+          ? Math.min(rect.width, rect.height) / 2
+          : Math.min(node.offsetWidth, node.offsetHeight) / 2;
+        const length = Math.max(0, centerDistance - sourceRadius - nodeRadius);
+        const lineStartX = sourceX + (dx / centerDistance) * sourceRadius;
+        const lineStartY = sourceY + (dy / centerDistance) * sourceRadius;
         const lineEndX = length > 0
           ? nodeX - (dx / centerDistance) * nodeRadius
           : lineStartX;
