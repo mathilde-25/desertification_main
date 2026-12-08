@@ -1261,23 +1261,24 @@ body {
 .un-hero-title {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: calc(clamp(3.35rem, 7.2vw, 6.75rem) * 1.16);
+  font-size: clamp(1.35rem, 5vw, 4.8rem);
   line-height: 0.98;
   letter-spacing: -0.04em;
   color: #FFFFFF;
   text-align: center;
   text-shadow: 0 12px 42px rgba(56, 41, 31, 0.48);
-  white-space: nowrap;
+  white-space: normal;
+  max-width: 100%;
   will-change: transform, opacity;
 }
 
 .un-title-line {
-  display: inline-block;
+  display: block;
   color: var(--dark-brown);
 }
 
 .un-title-subline {
-  display: inline-block;
+  display: block;
   font-size: 1.25em;
 }
 
