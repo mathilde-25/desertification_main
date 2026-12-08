@@ -383,6 +383,20 @@ body {
   will-change: transform, opacity;
 }
 
+.subline-letter {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+}
+
+.hero-vaporise-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 25;
+}
+
 .hero-scroll-cue {
   position: absolute;
   left: 28px;

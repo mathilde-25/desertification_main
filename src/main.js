@@ -17,8 +17,12 @@ class DesertificationApp {
   constructor() {
     this.currentYear = 2015;
     this.selectedRegionIndex = 2; // Default highlight: Sub-Saharan Africa
+    this.heroEntranceComplete = false;
+    this.vaporiseState = 'idle'; // 'idle' | 'animating' | 'done'
+    this.pendingVaporise = false;
 
     this.initHeroEntrance();
+    this.initHeroVaporise();
     this.initBackToTopLinks();
     this.renderStatistics();
     this.renderRegionalExplorer();
@@ -58,9 +62,22 @@ class DesertificationApp {
     const settleXs = [-2, 1, 5, -6, 2, -3];
     const settleRots = [-3.2, 1.8, 9.5, -8.5, 4.2, -5.5];
 
+    let completedCount = 0;
     letters.forEach((letter, idx) => {
       const i = idx % staggers.length;
-      const tl = gsap.timeline({ delay: baseDelay + staggers[i] });
+      const tl = gsap.timeline({
+        delay: baseDelay + staggers[i],
+        onComplete: () => {
+          completedCount += 1;
+          if (completedCount === letters.length) {
+            this.heroEntranceComplete = true;
+            if (this.pendingVaporise && this.vaporiseState === 'idle') {
+              this.pendingVaporise = false;
+              this.startHeroVaporise();
+            }
+          }
+        }
+      });
 
       tl.fromTo(
         letter,
@@ -85,6 +102,342 @@ class DesertificationApp {
         duration: 0.42,
         ease: 'power2.out'
       });
+    });
+  }
+
+  initHeroVaporise() {
+    const heroTitle = document.getElementById('hero-title');
+    if (!heroTitle) {
+      this.vaporiseState = 'done';
+      return;
+    }
+
+    // Wrap each character of "YOU CAN SEE" in a span for per-letter erosion
+    const subline = heroTitle.querySelector('.hero-title-subline');
+    if (subline && !subline.querySelector('.subline-letter')) {
+      const text = subline.textContent || '';
+      subline.textContent = '';
+      for (const ch of text) {
+        if (ch === ' ') {
+          subline.appendChild(document.createTextNode(' '));
+        } else {
+          const span = document.createElement('span');
+          span.className = 'subline-letter';
+          span.textContent = ch;
+          subline.appendChild(span);
+        }
+      }
+    }
+
+    // Ensure page starts at top when hero vaporise hasn't run yet
+    if (window.scrollY > 0) {
+      window.scrollTo(0, 0);
+    }
+
+    let touchStartY = 0;
+
+    const handleDownwardAttempt = (e) => {
+      if (this.vaporiseState === 'done') return false;
+      if (e && e.cancelable) e.preventDefault();
+      if (window.scrollY !== 0) window.scrollTo(0, 0);
+
+      if (!this.heroEntranceComplete) {
+        this.pendingVaporise = true;
+      } else if (this.vaporiseState === 'idle') {
+        this.startHeroVaporise();
+      }
+      return true;
+    };
+
+    this._vaporiseHandlers = {
+      wheel: (e) => {
+        if (this.vaporiseState === 'done') return;
+        if (e.deltaY > 0 || this.vaporiseState === 'animating') {
+          handleDownwardAttempt(e);
+        }
+      },
+      touchstart: (e) => {
+        if (e.touches && e.touches.length) {
+          touchStartY = e.touches[0].clientY;
+        }
+      },
+      touchmove: (e) => {
+        if (this.vaporiseState === 'done') return;
+        const currentY = e.touches && e.touches.length ? e.touches[0].clientY : touchStartY;
+        if (touchStartY - currentY > 4 || this.vaporiseState === 'animating') {
+          handleDownwardAttempt(e);
+        }
+      },
+      keydown: (e) => {
+        if (this.vaporiseState === 'done') return;
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        const downKeys = ['ArrowDown', 'PageDown', ' ', 'Spacebar', 'End'];
+        if (downKeys.includes(e.key)) {
+          handleDownwardAttempt(e);
+        }
+      },
+      scroll: () => {
+        if (this.vaporiseState !== 'done' && window.scrollY > 0) {
+          window.scrollTo(0, 0);
+        }
+      }
+    };
+
+    window.addEventListener('wheel', this._vaporiseHandlers.wheel, { passive: false });
+    window.addEventListener('touchstart', this._vaporiseHandlers.touchstart, { passive: true });
+    window.addEventListener('touchmove', this._vaporiseHandlers.touchmove, { passive: false });
+    window.addEventListener('keydown', this._vaporiseHandlers.keydown);
+    window.addEventListener('scroll', this._vaporiseHandlers.scroll, { passive: true });
+
+    // Gently restore title if user scrolls back to the very top after leaving the hero
+    let leftHero = false;
+    window.addEventListener('scroll', () => {
+      if (this.vaporiseState !== 'done') return;
+      if (window.scrollY > 140) {
+        leftHero = true;
+      } else if (leftHero && window.scrollY <= 2) {
+        leftHero = false;
+        this.restoreHeroTitle();
+      }
+    }, { passive: true });
+  }
+
+  unlockScrollAfterVaporise() {
+    this.vaporiseState = 'done';
+    if (!this._vaporiseHandlers) return;
+    window.removeEventListener('wheel', this._vaporiseHandlers.wheel);
+    window.removeEventListener('touchstart', this._vaporiseHandlers.touchstart);
+    window.removeEventListener('touchmove', this._vaporiseHandlers.touchmove);
+    window.removeEventListener('keydown', this._vaporiseHandlers.keydown);
+    window.removeEventListener('scroll', this._vaporiseHandlers.scroll);
+    this._vaporiseHandlers = null;
+  }
+
+  sampleHeroTitleParticles(heroTitle) {
+    const titleRect = heroTitle.getBoundingClientRect();
+    const width = Math.max(1, Math.ceil(titleRect.width));
+    const height = Math.max(1, Math.ceil(titleRect.height));
+
+    const offCanvas = document.createElement('canvas');
+    offCanvas.width = width;
+    offCanvas.height = height;
+    const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+    if (!offCtx) return { particles: [], letterCount: 0 };
+
+    // Use a separate color channel (red = letter index + 1) so each particle knows which letter burst it belongs to
+    const letters = Array.from(heroTitle.querySelectorAll('.impact-letter, .subline-letter'));
+    letters.forEach((el, letterIdx) => {
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const style = window.getComputedStyle(el);
+      const cx = rect.left - titleRect.left + rect.width / 2;
+      const cy = rect.top - titleRect.top + rect.height / 2;
+
+      let angle = 0;
+      if (style.transform && style.transform !== 'none') {
+        const matrix = new DOMMatrix(style.transform);
+        angle = Math.atan2(matrix.b, matrix.a);
+      }
+
+      offCtx.save();
+      offCtx.translate(cx, cy);
+      if (angle) offCtx.rotate(angle);
+      offCtx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      offCtx.fillStyle = `rgb(${Math.min(255, letterIdx + 1)}, 255, 255)`;
+      offCtx.textAlign = 'center';
+      offCtx.textBaseline = 'middle';
+      offCtx.fillText(el.textContent || '', 0, 0);
+      offCtx.restore();
+    });
+
+    const imageData = offCtx.getImageData(0, 0, width, height).data;
+    let opaqueCount = 0;
+    for (let i = 3; i < imageData.length; i += 4) {
+      if (imageData[i] > 60) opaqueCount += 1;
+    }
+
+    const targetParticles = 1800;
+    const step = Math.max(2, Math.round(Math.sqrt(opaqueCount / targetParticles)));
+
+    const particles = [];
+    for (let y = 0; y < height; y += step) {
+      for (let x = 0; x < width; x += step) {
+        const idx = (y * width + x) * 4;
+        if (imageData[idx + 3] <= 60) continue;
+
+        const letterIdx = Math.max(0, imageData[idx] - 1);
+        const startX = titleRect.left + x;
+        const startY = titleRect.top + y;
+
+        // Radial explosion vector + upward evaporation drift
+        const burstAngle = Math.random() * Math.PI * 2;
+        const burstDist = 35 + Math.random() * 190;
+        const burstX = startX + Math.cos(burstAngle) * burstDist + (Math.random() * 45);
+        const burstY = startY + Math.sin(burstAngle) * burstDist - (15 + Math.random() * 45);
+
+        // Secondary evaporate rise & disperse
+        const evapX = burstX + (Math.random() - 0.25) * 140;
+        const evapY = burstY - (55 + Math.random() * 165);
+
+        particles.push({
+          letterIdx,
+          x: startX,
+          y: startY,
+          burstX,
+          burstY,
+          evapX,
+          evapY,
+          r: 1.6 + Math.random() * 2.5,
+          t: 0,
+          alpha: 0,
+          targetAlpha: 0.92 + Math.random() * 0.08,
+          burstDelay: letterIdx * 110 + Math.random() * 150,
+          totalDuration: 2400 + Math.random() * 900
+        });
+      }
+    }
+
+    return { particles, letterCount: letters.length };
+  }
+
+  startHeroVaporise() {
+    if (this.vaporiseState !== 'idle') return;
+    this.vaporiseState = 'animating';
+
+    const heroTitle = document.getElementById('hero-title');
+    if (!heroTitle) {
+      this.unlockScrollAfterVaporise();
+      return;
+    }
+
+    const letters = Array.from(heroTitle.querySelectorAll('.impact-letter, .subline-letter'));
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      anime({
+        targets: heroTitle,
+        opacity: 0,
+        duration: 300,
+        easing: 'easeOutQuad',
+        complete: () => this.unlockScrollAfterVaporise()
+      });
+      return;
+    }
+
+    const { particles } = this.sampleHeroTitleParticles(heroTitle);
+    if (!particles.length) {
+      anime({
+        targets: heroTitle,
+        opacity: 0,
+        duration: 450,
+        easing: 'easeOutQuad',
+        complete: () => this.unlockScrollAfterVaporise()
+      });
+      return;
+    }
+
+    const creamHex = getComputedStyle(document.documentElement).getPropertyValue('--cream').trim();
+    const creamMatch = /^#([0-9a-f]{6})$/i.exec(creamHex);
+    if (!creamMatch) {
+      throw new Error('Expected --cream to be a six-digit hex color for the title particle transition.');
+    }
+    const creamRgb = [0, 2, 4].map((offset) => Number.parseInt(creamMatch[1].slice(offset, offset + 2), 16));
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'hero-vaporise-canvas';
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    document.body.appendChild(canvas);
+
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const easeOutExpo = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
+    const easeOutQuad = (t) => 1 - (1 - t) * (1 - t);
+
+    const drawParticles = () => {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        if (p.t <= 0.001 || p.t >= 1) continue;
+
+        let px;
+        let py;
+        let pr;
+        let pAlpha;
+
+        if (p.t < 0.28) {
+          // Stage 1: Explosive radial burst outward
+          const k = easeOutExpo(p.t / 0.28);
+          px = p.x + (p.burstX - p.x) * k;
+          py = p.y + (p.burstY - p.y) * k;
+          pr = p.r * (0.9 + 0.3 * k);
+          pAlpha = p.targetAlpha;
+        } else {
+          // Stage 2: Slower evaporation rise, drift, and fade out
+          const k = easeOutQuad((p.t - 0.28) / 0.72);
+          px = p.burstX + (p.evapX - p.burstX) * k;
+          py = p.burstY + (p.evapY - p.burstY) * k;
+          pr = p.r * (1.2 - 0.95 * k);
+          pAlpha = p.targetAlpha * (1 - k);
+        }
+
+        if (pAlpha <= 0.01 || pr <= 0.1) continue;
+        ctx.globalAlpha = pAlpha;
+        const colorMix = Math.min(1, p.t / 0.08);
+        const r = Math.round(255 + (creamRgb[0] - 255) * colorMix);
+        const g = Math.round(255 + (creamRgb[1] - 255) * colorMix);
+        const b = Math.round(255 + (creamRgb[2] - 255) * colorMix);
+        ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+        ctx.beginPath();
+        ctx.arc(px, py, pr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    // Master choreographed anime.js timeline (~5s total)
+    const tl = anime.timeline({
+      complete: () => {
+        canvas.remove();
+        this.unlockScrollAfterVaporise();
+      }
+    });
+
+    // 1. Choreographed letter shatter & disappear right as each letter's particle burst fires
+    tl.add({
+      targets: letters,
+      opacity: [1, 0],
+      filter: ['blur(0px)', 'blur(5px)'],
+      delay: anime.stagger(110),
+      duration: 260,
+      easing: 'easeInQuad'
+    }, 0);
+
+    // 2. Choreographed particle bursts & slow evaporation driven by anime.js
+    tl.add({
+      targets: particles,
+      t: 1,
+      delay: (p) => p.burstDelay,
+      duration: (p) => p.totalDuration,
+      easing: 'linear',
+      update: drawParticles
+    }, 0);
+  }
+
+  restoreHeroTitle() {
+    const heroTitle = document.getElementById('hero-title');
+    if (!heroTitle) return;
+    const letters = heroTitle.querySelectorAll('.impact-letter, .subline-letter');
+    anime.remove(letters);
+    anime({
+      targets: letters,
+      opacity: 1,
+      filter: 'blur(0px)',
+      duration: 450,
+      easing: 'easeOutQuad'
     });
   }
 
