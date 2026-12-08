@@ -1455,6 +1455,14 @@ body {
   opacity: 0;
 }
 
+.un-spider-image-line {
+  stroke: #EADBB9;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Central United Nations Hub Circle */
 .un-spider-hub {
   position: absolute;

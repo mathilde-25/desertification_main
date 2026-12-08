@@ -706,6 +706,7 @@ class DesertificationApp {
           ${nodesConfig.map((n) => `
             <line class="un-spider-line" data-line-pos="${n.pos}" />
             <line class="un-spider-line-active" data-line-active-pos="${n.pos}" />
+            <line class="un-spider-image-line" data-image-line-pos="${n.pos}" />
           `).join('')}
         </svg>
 
@@ -765,6 +766,7 @@ class DesertificationApp {
     const nodes = Array.from(stage.querySelectorAll('.un-spider-node'));
     const lines = Array.from(stage.querySelectorAll('.un-spider-line'));
     const activeLines = Array.from(stage.querySelectorAll('.un-spider-line-active'));
+    const imageLines = Array.from(stage.querySelectorAll('.un-spider-image-line'));
     const previewWrap = document.getElementById('un-spider-preview');
     const previewImgs = Array.from(stage.querySelectorAll('.un-spider-preview-img'));
 
@@ -819,9 +821,59 @@ class DesertificationApp {
           activeLine.dataset.length = length.toFixed(1);
           activeLine.style.strokeDasharray = `${length.toFixed(1)}`;
           if (!node._isOpen) {
-            activeLine.style.strokeDashoffset = `${(-length).toFixed(1)}`;
+            activeLine.style.strokeDashoffset = `${length.toFixed(1)}`;
           }
         }
+
+        const imageLine = imageLines.find((l) => l.dataset.imageLinePos === pos);
+        const previewImg = previewImgs.find((img) => img.dataset.previewPos === pos);
+        if (imageLine && previewImg) {
+          const imageRect = previewImg.getBoundingClientRect();
+          const imageLeft = imageRect.left - stageRect.left;
+          const imageRight = imageRect.right - stageRect.left;
+          const imageTop = imageRect.top - stageRect.top;
+          const imageBottom = imageRect.bottom - stageRect.top;
+          const imageX = Math.max(imageLeft, Math.min(nodeX, imageRight));
+          const imageY = Math.max(imageTop, Math.min(nodeY, imageBottom));
+          const imageDx = imageX - nodeX;
+          const imageDy = imageY - nodeY;
+          const imageDistance = Math.hypot(imageDx, imageDy);
+
+          if (imageDistance > 0) {
+            const imageNodeRadius = Math.min(rect.width, rect.height) / 2;
+            const imageStartX = nodeX + (imageDx / imageDistance) * imageNodeRadius;
+            const imageStartY = nodeY + (imageDy / imageDistance) * imageNodeRadius;
+            const imageLineLength = Math.hypot(imageX - imageStartX, imageY - imageStartY);
+
+            imageLine.setAttribute('x1', imageStartX.toFixed(1));
+            imageLine.setAttribute('y1', imageStartY.toFixed(1));
+            imageLine.setAttribute('x2', imageX.toFixed(1));
+            imageLine.setAttribute('y2', imageY.toFixed(1));
+            imageLine.dataset.length = imageLineLength.toFixed(1);
+            imageLine.style.strokeDasharray = `${imageLineLength.toFixed(1)}`;
+            if (!imageLine._isVisible) {
+              imageLine.style.strokeDashoffset = `${imageLineLength.toFixed(1)}`;
+            }
+          }
+        }
+      });
+    };
+
+    const animateImageLine = (line, shouldShow) => {
+      if (line._isVisible === shouldShow) return;
+
+      const lineLength = parseFloat(line.dataset.length || '0');
+      if (lineLength <= 0) return;
+
+      line._isVisible = shouldShow;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      anime.remove(line);
+      anime({
+        targets: line,
+        strokeDashoffset: shouldShow ? 0 : lineLength,
+        opacity: shouldShow ? 1 : 0,
+        duration: reduced ? 1 : (shouldShow ? 900 : 650),
+        easing: 'cubicBezier(0.16, 1, 0.3, 1)'
       });
     };
 
@@ -868,7 +920,7 @@ class DesertificationApp {
         if (activeLine && lineLen > 0) {
           anime({
             targets: activeLine,
-            strokeDashoffset: -lineLen,
+            strokeDashoffset: lineLen,
             opacity: 0,
             duration: reduced ? 1 : 650,
             easing: 'cubicBezier(0.16, 1, 0.3, 1)'
@@ -893,10 +945,12 @@ class DesertificationApp {
 
     const syncHighlights = () => {
       let activePos = null;
+      let hoveredNode = null;
       nodes.forEach((node) => {
         const pos = node.dataset.nodePos;
         const line = lines.find((l) => l.dataset.linePos === pos);
         const active = node.classList.contains('is-active') || node.matches(':hover') || node.matches(':focus-visible');
+        if (node.matches(':hover') || node.matches(':focus-visible')) hoveredNode = node;
         if (active) activePos = pos;
         if (line) {
           line.classList.toggle('is-highlighted', active);
@@ -909,6 +963,10 @@ class DesertificationApp {
       }
       previewImgs.forEach((img) => {
         img.classList.toggle('is-visible', img.dataset.previewPos === activePos);
+      });
+      updateLines();
+      imageLines.forEach((line) => {
+        animateImageLine(line, Boolean(hoveredNode && line.dataset.imageLinePos === hoveredNode.dataset.nodePos));
       });
     };
 
