@@ -331,6 +331,7 @@ body {
 }
 
 .hero-title-wrap {
+  --hero-title-line-height: clamp(3.1155rem, 6.696vw, 6.2775rem);
   max-width: 100%;
   text-align: left;
   margin-top: -32px;
@@ -345,6 +346,7 @@ body {
   text-transform: uppercase;
   color: var(--dark-brown);
   margin-bottom: 3.25rem;
+  transform: translateY(calc(var(--hero-title-line-height) + 65.7px));
 }
 
 .hero-title {
@@ -404,6 +406,7 @@ body {
 
 @media (max-width: 768px) {
   .hero-title-wrap {
+    --hero-title-line-height: clamp(1.1625rem, 7.44vw, 3.906rem);
     max-width: 92%;
   }
   .hero-title {
