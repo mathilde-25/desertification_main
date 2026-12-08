@@ -129,31 +129,22 @@ class DesertificationApp {
       }
     }
 
-    // Ensure page starts at top when hero vaporise hasn't run yet
-    if (window.scrollY > 0) {
-      window.scrollTo(0, 0);
-    }
-
     let touchStartY = 0;
 
-    const handleDownwardAttempt = (e) => {
-      if (this.vaporiseState === 'done') return false;
-      if (e && e.cancelable) e.preventDefault();
-      if (window.scrollY !== 0) window.scrollTo(0, 0);
+    const handleDownwardAttempt = () => {
+      if (this.vaporiseState === 'done') return;
 
       if (!this.heroEntranceComplete) {
         this.pendingVaporise = true;
       } else if (this.vaporiseState === 'idle') {
         this.startHeroVaporise();
       }
-      return true;
     };
 
     this._vaporiseHandlers = {
       wheel: (e) => {
-        if (this.vaporiseState === 'done') return;
-        if (e.deltaY > 0 || this.vaporiseState === 'animating') {
-          handleDownwardAttempt(e);
+        if (this.vaporiseState === 'idle' && e.deltaY > 0) {
+          handleDownwardAttempt();
         }
       },
       touchstart: (e) => {
@@ -162,10 +153,10 @@ class DesertificationApp {
         }
       },
       touchmove: (e) => {
-        if (this.vaporiseState === 'done') return;
+        if (this.vaporiseState !== 'idle') return;
         const currentY = e.touches && e.touches.length ? e.touches[0].clientY : touchStartY;
-        if (touchStartY - currentY > 4 || this.vaporiseState === 'animating') {
-          handleDownwardAttempt(e);
+        if (touchStartY - currentY > 4) {
+          handleDownwardAttempt();
         }
       },
       keydown: (e) => {
@@ -173,22 +164,16 @@ class DesertificationApp {
         const tag = (e.target && e.target.tagName) || '';
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
         const downKeys = ['ArrowDown', 'PageDown', ' ', 'Spacebar', 'End'];
-        if (downKeys.includes(e.key)) {
-          handleDownwardAttempt(e);
-        }
-      },
-      scroll: () => {
-        if (this.vaporiseState !== 'done' && window.scrollY > 0) {
-          window.scrollTo(0, 0);
+        if (this.vaporiseState === 'idle' && downKeys.includes(e.key)) {
+          handleDownwardAttempt();
         }
       }
     };
 
-    window.addEventListener('wheel', this._vaporiseHandlers.wheel, { passive: false });
+    window.addEventListener('wheel', this._vaporiseHandlers.wheel, { passive: true });
     window.addEventListener('touchstart', this._vaporiseHandlers.touchstart, { passive: true });
-    window.addEventListener('touchmove', this._vaporiseHandlers.touchmove, { passive: false });
+    window.addEventListener('touchmove', this._vaporiseHandlers.touchmove, { passive: true });
     window.addEventListener('keydown', this._vaporiseHandlers.keydown);
-    window.addEventListener('scroll', this._vaporiseHandlers.scroll, { passive: true });
 
     // Gently restore title if user scrolls back to the very top after leaving the hero
     let leftHero = false;
@@ -210,7 +195,6 @@ class DesertificationApp {
     window.removeEventListener('touchstart', this._vaporiseHandlers.touchstart);
     window.removeEventListener('touchmove', this._vaporiseHandlers.touchmove);
     window.removeEventListener('keydown', this._vaporiseHandlers.keydown);
-    window.removeEventListener('scroll', this._vaporiseHandlers.scroll);
     this._vaporiseHandlers = null;
   }
 
