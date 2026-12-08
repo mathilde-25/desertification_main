@@ -1099,7 +1099,7 @@ body {
 
 .cause-card-front-content {
   position: relative;
-  z-index: 2;
+  z-index: 0;
   padding: 26px 24px;
   color: #FFFFFF;
 }
