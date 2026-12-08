@@ -1226,7 +1226,7 @@ class DesertificationApp {
     if (stageEl && this.setTimelineYear) {
       ScrollTrigger.create({
         trigger: stageEl,
-        start: 'top 92px',
+        start: 'top 180px',
         end: '+=1100',
         pin: true,
         scrub: 0.45,
