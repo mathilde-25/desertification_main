@@ -674,23 +674,12 @@ class DesertificationApp {
      ============================================================ */
   renderUnitedNationsSection() {
     const introEl = document.getElementById('un-content');
-    const pillarsGrid = document.getElementById('un-pillars-grid');
 
     if (introEl) {
       introEl.innerHTML = `
         <span class="section-eyebrow">03 // ${UN_SECTION_CONTENT.eyebrow}</span>
         <p class="section-lead">${UN_SECTION_CONTENT.lead}</p>
       `;
-    }
-
-    if (pillarsGrid) {
-      pillarsGrid.innerHTML = UN_SECTION_CONTENT.pillars.map((pillar) => `
-        <div class="un-pillar-card">
-          <span class="un-pillar-tag">${pillar.tag}</span>
-          <h3 class="un-pillar-title">${pillar.title}</h3>
-          <p class="un-pillar-body">${pillar.body}</p>
-        </div>
-      `).join('');
     }
 
     this.renderSpiderDiagram();

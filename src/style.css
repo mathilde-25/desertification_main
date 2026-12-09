@@ -1281,7 +1281,7 @@ body {
    ============================================================ */
 .un-section {
   position: relative;
-  padding: 136px 0 116px;
+  padding: 136px 0 84px;
   background: linear-gradient(to bottom, rgba(0, 158, 219, 0), #009EDB 220px);
 }
 
@@ -1327,50 +1327,52 @@ body {
   margin-right: 0;
 }
 
-.un-pillars-list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  margin-top: 0;
+.un-join-cta {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 32px;
   margin-bottom: 32px;
 }
 
-@media (max-width: 900px) {
-  .un-pillars-list {
-    grid-template-columns: 1fr;
-  }
+.un-join-title {
+  margin: 0;
+  color: #FFFFFF;
+  font-family: var(--font-section-title);
+  text-align: right;
+  text-shadow: none;
 }
 
-.un-pillar-card {
-  background: rgba(232, 217, 185, 0.85);
-  border: 1px solid rgba(56, 41, 31, 0.14);
-  border-top: 4px solid var(--sage);
-  border-radius: 16px;
-  padding: 22px 24px;
+.un-join-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.12em 0.34em;
+  border: 1px solid rgba(56, 41, 31, 0.3);
+  border-radius: 0.18em;
+  background: var(--terracotta);
+  box-shadow:
+    0 3px 0 rgba(56, 41, 31, 0.22),
+    0 10px 24px rgba(56, 41, 31, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  color: var(--cream);
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.un-pillar-tag {
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--sage);
-  margin-bottom: 6px;
+.un-join-button:hover {
+  transform: translateY(-0.06em) scale(1.03);
+  background: var(--dark-brown);
+  box-shadow:
+    0 4px 0 rgba(56, 41, 31, 0.24),
+    0 14px 28px rgba(56, 41, 31, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
-.un-pillar-title {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--dark-brown);
-  margin-bottom: 6px;
-}
-
-.un-pillar-body {
-  font-size: 0.92rem;
-  line-height: 1.6;
-  color: rgba(56, 41, 31, 0.85);
+.un-join-button:focus-visible {
+  outline: 3px solid var(--sand);
+  outline-offset: 5px;
 }
 
 .un-initiatives-grid {
@@ -1869,6 +1871,12 @@ body {
   .un-spider-line {
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
+  }
+
+  .un-join-button,
+  .un-join-button:hover {
+    transition: none;
+    transform: none;
   }
 }
 

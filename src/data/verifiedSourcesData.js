@@ -234,26 +234,6 @@ export const UN_SECTION_CONTENT = {
   imageAlt: 'Curved earthen water-harvesting bunds with young acacia trees and sage-green restoration across sandy terracotta soil',
   unLogo: `${import.meta.env.BASE_URL}images/un-logo.png`,
   unLogoAlt: 'Official United Nations emblem',
-  pillars: [
-    {
-      tag: 'UNCCD MANDATE',
-      title: 'Achieving Land Degradation Neutrality',
-      body: 'The UNCCD’s core goal is a future that avoids, reduces, and reverses desertification—paving the way for a land-degradation-neutral world under the UN’s 2030 Agenda for Sustainable Development.',
-      source: SOURCES.unccdOverview
-    },
-    {
-      tag: 'GLOBAL MONITORING',
-      title: 'Tracking SDG Indicator 15.3.1',
-      body: 'Working alongside scientists and governments, the UNCCD monitors land changes worldwide through national reporting from 131 Parties and 167 estimates on the UNCCD Data Dashboard to measure progress in halting and reversing degradation.',
-      source: SOURCES.unccdData
-    },
-    {
-      tag: 'POLICY & INCENTIVES',
-      title: 'Three Integrated Strategies',
-      body: 'UNCCD advises governments on policies and consumer-producer incentives centered on three pillars: improving already degraded land, ongoing rehabilitation and conservation, and managing sustainable land and water resources.',
-      source: SOURCES.unccdOverview
-    }
-  ],
   initiatives: [
     {
       badge: 'UNCCD COP17 • AUGUST 2026',
