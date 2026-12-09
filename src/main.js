@@ -481,7 +481,14 @@ class DesertificationApp {
     summaryStrip.innerHTML = `
       <div class="summary-chip">
         <span class="summary-chip-label">Reported Degraded Land (World)</span>
-        <span class="summary-chip-val">${UNCCD_WORLD_SUMMARY.reportedDegradedHa}</span>
+        <span
+          class="summary-chip-val stat-number"
+          data-target="${UNCCD_WORLD_SUMMARY.reportedDegradedHa.value}"
+          data-decimals="2"
+        >
+          <span class="stat-count-val">0.00</span>
+          <span class="stat-unit">${UNCCD_WORLD_SUMMARY.reportedDegradedHa.unit}</span>
+        </span>
       </div>
       <div class="summary-chip">
         <span class="summary-chip-label">Share of Reported Land Area</span>

@@ -102,7 +102,10 @@ export const HERO_STATS = [
 ];
 
 export const UNCCD_WORLD_SUMMARY = {
-  reportedDegradedHa: '1.56 billion ha',
+  reportedDegradedHa: {
+    value: 1.56,
+    unit: 'billion ha'
+  },
   reportedDegradedPercent: '15.39%',
   estimatesNote: 'Based on 167 estimates (120 country-generated and 47 UNCCD-generated) across 131 Parties in 2022 national reports.',
   source: SOURCES.unccdData
