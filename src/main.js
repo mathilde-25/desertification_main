@@ -28,6 +28,7 @@ class DesertificationApp {
     this.renderRegionalExplorer();
     this.renderCausesCards();
     this.renderUnitedNationsSection();
+    this.initJoinButtonReveal();
     this.initScrollAnimations();
   }
 
@@ -414,6 +415,230 @@ class DesertificationApp {
       filter: 'blur(0px)',
       duration: 450,
       easing: 'easeOutQuad'
+    });
+  }
+
+  initJoinButtonReveal() {
+    const button = document.querySelector('.un-join-button');
+    if (!button || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    button.classList.add('is-particle-building');
+    button.inert = true;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      button.classList.remove('is-particle-building');
+      button.inert = false;
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      this.animateJoinButtonReveal(button);
+    }, { threshold: 0.15 });
+
+    observer.observe(button);
+  }
+
+  animateJoinButtonReveal(button) {
+    const rect = button.getBoundingClientRect();
+    const width = Math.max(1, Math.ceil(rect.width));
+    const height = Math.max(1, Math.ceil(rect.height));
+    const targetCanvas = document.createElement('canvas');
+    targetCanvas.width = width;
+    targetCanvas.height = height;
+
+    const targetContext = targetCanvas.getContext('2d', { willReadFrequently: true });
+    if (!targetContext) {
+      console.error('Could not create the Join button particle target canvas.');
+      button.classList.remove('is-particle-building');
+      button.inert = false;
+      return;
+    }
+
+    const buttonStyle = window.getComputedStyle(button);
+    const borderWidth = parseFloat(buttonStyle.borderTopWidth) || 0;
+    const inset = borderWidth / 2;
+    const shapeWidth = Math.max(0, width - borderWidth);
+    const shapeHeight = Math.max(0, height - borderWidth);
+    const radius = Math.min(
+      parseFloat(buttonStyle.borderTopLeftRadius) || 0,
+      shapeWidth / 2,
+      shapeHeight / 2
+    );
+
+    targetContext.beginPath();
+    targetContext.moveTo(inset + radius, inset);
+    targetContext.lineTo(inset + shapeWidth - radius, inset);
+    targetContext.quadraticCurveTo(inset + shapeWidth, inset, inset + shapeWidth, inset + radius);
+    targetContext.lineTo(inset + shapeWidth, inset + shapeHeight - radius);
+    targetContext.quadraticCurveTo(
+      inset + shapeWidth,
+      inset + shapeHeight,
+      inset + shapeWidth - radius,
+      inset + shapeHeight
+    );
+    targetContext.lineTo(inset + radius, inset + shapeHeight);
+    targetContext.quadraticCurveTo(inset, inset + shapeHeight, inset, inset + shapeHeight - radius);
+    targetContext.lineTo(inset, inset + radius);
+    targetContext.quadraticCurveTo(inset, inset, inset + radius, inset);
+    targetContext.closePath();
+    targetContext.fillStyle = buttonStyle.backgroundColor;
+    targetContext.fill();
+
+    if (borderWidth > 0) {
+      targetContext.lineWidth = borderWidth;
+      targetContext.strokeStyle = buttonStyle.borderTopColor;
+      targetContext.stroke();
+    }
+
+    const label = button.querySelector('span');
+    if (label) {
+      const labelRect = label.getBoundingClientRect();
+      const labelStyle = window.getComputedStyle(label);
+      targetContext.font = `${labelStyle.fontStyle} ${labelStyle.fontWeight} ${labelStyle.fontSize} ${labelStyle.fontFamily}`;
+      targetContext.fillStyle = labelStyle.color;
+      targetContext.textAlign = 'center';
+      targetContext.textBaseline = 'middle';
+      if ('letterSpacing' in targetContext) {
+        targetContext.letterSpacing = labelStyle.letterSpacing;
+      }
+      targetContext.fillText(
+        label.textContent.trim(),
+        labelRect.left - rect.left + labelRect.width / 2,
+        labelRect.top - rect.top + labelRect.height / 2
+      );
+    }
+
+    const imageData = targetContext.getImageData(0, 0, width, height).data;
+    const sampleStep = Math.max(2.2, Math.sqrt((width * height) / 2800));
+    const particles = [];
+
+    for (let y = sampleStep / 2; y < height; y += sampleStep) {
+      for (let x = sampleStep / 2; x < width; x += sampleStep) {
+        const pixelIndex = (Math.floor(y) * width + Math.floor(x)) * 4;
+        const alpha = imageData[pixelIndex + 3] / 255;
+        if (alpha <= 0.08) continue;
+
+        const angle = Math.random() * Math.PI * 2;
+        const distance = 90 + Math.random() * 130;
+        particles.push({
+          x: rect.left + x,
+          y: rect.top + y,
+          startX: rect.left + x + Math.cos(angle) * distance,
+          startY: rect.top + y + Math.sin(angle) * distance,
+          red: imageData[pixelIndex],
+          green: imageData[pixelIndex + 1],
+          blue: imageData[pixelIndex + 2],
+          alpha,
+          radius: sampleStep * (0.38 + Math.random() * 0.16),
+          swirl: 6 + Math.random() * 12,
+          phase: Math.random() * Math.PI * 2,
+          progress: 0,
+          delay: Math.random() * 850,
+          duration: 2500 + Math.random() * 700
+        });
+      }
+    }
+
+    if (!particles.length) {
+      console.error('Could not sample particles from the Join button.');
+      button.classList.remove('is-particle-building');
+      button.inert = false;
+      return;
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'join-particle-canvas';
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    const context = canvas.getContext('2d');
+
+    if (!context) {
+      console.error('Could not create the Join button particle canvas.');
+      button.classList.remove('is-particle-building');
+      button.inert = false;
+      return;
+    }
+
+    document.body.appendChild(canvas);
+    context.scale(dpr, dpr);
+
+    const smoothStep = (value) => value * value * (3 - 2 * value);
+    const drawParticles = () => {
+      context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      const currentRect = button.getBoundingClientRect();
+      const offsetX = currentRect.left - rect.left;
+      const offsetY = currentRect.top - rect.top;
+
+      particles.forEach((particle) => {
+        const easedProgress = 1 - Math.pow(1 - particle.progress, 3);
+        const drift = Math.sin(particle.progress * Math.PI * 2 + particle.phase)
+          * particle.swirl * (1 - particle.progress);
+        const x = particle.startX
+          + (particle.x - particle.startX) * easedProgress
+          + drift + offsetX;
+        const y = particle.startY
+          + (particle.y - particle.startY) * easedProgress
+          + drift * 0.45 + offsetY;
+        const opacity = particle.alpha * (0.22 + 0.78 * smoothStep(particle.progress));
+
+        context.fillStyle = `rgba(${particle.red}, ${particle.green}, ${particle.blue}, ${opacity})`;
+        context.beginPath();
+        context.arc(x, y, particle.radius * (0.8 + easedProgress * 0.2), 0, Math.PI * 2);
+        context.fill();
+      });
+    };
+
+    let revealTimeline;
+    const settleButtonOnResize = () => {
+      if (revealTimeline) revealTimeline.pause();
+      canvas.remove();
+      button.classList.remove('is-particle-building');
+      button.inert = false;
+      button.style.removeProperty('opacity');
+    };
+    window.addEventListener('resize', settleButtonOnResize, { once: true });
+
+    drawParticles();
+    revealTimeline = anime({
+      targets: particles,
+      progress: 1,
+      delay: (particle) => particle.delay,
+      duration: (particle) => particle.duration,
+      easing: 'easeOutCubic',
+      update: drawParticles,
+      complete: () => {
+        drawParticles();
+        button.style.opacity = '0';
+        revealTimeline = anime.timeline({
+          complete: () => {
+            window.removeEventListener('resize', settleButtonOnResize);
+            canvas.remove();
+            button.classList.remove('is-particle-building');
+            button.inert = false;
+            button.style.removeProperty('opacity');
+          }
+        });
+
+        revealTimeline.add({
+          targets: button,
+          opacity: [0, 1],
+          duration: 1000,
+          easing: 'easeInOutSine',
+          complete: () => {
+            button.classList.remove('is-particle-building');
+            button.inert = false;
+            button.style.removeProperty('opacity');
+          }
+        }, 0).add({
+          targets: canvas,
+          opacity: [1, 0],
+          duration: 1000,
+          easing: 'easeInOutSine'
+        }, 0);
+      }
     });
   }
 
