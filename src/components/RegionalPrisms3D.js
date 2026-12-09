@@ -176,7 +176,8 @@ export class RegionalPrisms3D {
   }
 
   getSlotSpacing() {
-    return this.width < 640 ? 1.95 : 2.75;
+    if (this.width >= 640) return 2.75;
+    return Math.min(1.95, Math.max(0.9, (1.95 * this.width) / 350));
   }
 
   setYear(year, immediate = false) {
@@ -230,13 +231,16 @@ export class RegionalPrisms3D {
 
       const x = (tempVec.x * 0.5 + 0.5) * this.width;
       const y = (-tempVec.y * 0.5 + 0.5) * this.height;
+      const labelX = this.width < 640
+        ? THREE.MathUtils.clamp(x, p.labelEl.offsetWidth / 2, this.width - p.labelEl.offsetWidth / 2)
+        : x;
 
       // Alternate slight stem offset on adjacent columns on narrow screens to avoid label collision
       const stemBoost = this.width < 640
         ? (p.rank % 3) * 26
         : (p.rank % 2 === 1 && p.currentHeight < 2.6 ? 18 : 0);
 
-      p.labelEl.style.transform = `translate(${x}px, ${y - stemBoost}px) translate(-50%, -100%)`;
+      p.labelEl.style.transform = `translate(${labelX}px, ${y - stemBoost}px) translate(-50%, -100%)`;
       p.pctEl.textContent = `${p.currentPct.toFixed(2).replace(/\.00$/, '')}%`;
 
       // Base-front position for rank number (01..07)
