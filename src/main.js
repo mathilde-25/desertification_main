@@ -607,7 +607,7 @@ class DesertificationApp {
       progress: 1,
       delay: (particle) => particle.delay,
       duration: (particle) => particle.duration,
-      easing: 'easeOutCubic',
+      easing: 'easeInOutCubic',
       update: drawParticles,
       complete: () => {
         drawParticles();
@@ -625,7 +625,7 @@ class DesertificationApp {
         revealTimeline.add({
           targets: button,
           opacity: [0, 1],
-          duration: 1000,
+          duration: 1200,
           easing: 'easeInOutSine',
           complete: () => {
             button.classList.remove('is-particle-building');
@@ -635,7 +635,7 @@ class DesertificationApp {
         }, 0).add({
           targets: canvas,
           opacity: [1, 0],
-          duration: 1000,
+          duration: 1200,
           easing: 'easeInOutSine'
         }, 0);
       }
